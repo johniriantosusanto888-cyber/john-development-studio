@@ -445,93 +445,54 @@
         }
 
         /* =========================
-           TESTER SECTION
+           DOWNLOAD SECTION (formerly Tester)
         ========================= */
-        .tester-section {
+        .download-section {
             background:
                 radial-gradient(ellipse at center, rgba(217, 75, 43, 0.15) 0%, transparent 70%),
                 linear-gradient(135deg, #2b1a12 0%, #1f1109 100%);
             border: 2px solid #d94b2b;
             border-radius: 20px;
-            padding: 40px 30px;
-            max-width: 900px;
+            padding: 50px 30px;
+            max-width: 800px;
             margin: 0 auto;
             text-align: center;
             box-shadow: 0 8px 40px rgba(217, 75, 43, 0.2);
         }
-        .tester-section h2 {
+        .download-section h2 {
             font-size: 30px;
             color: #ffb84d;
             font-weight: 800;
-            margin-bottom: 12px;
-        }
-        .tester-section > p {
-            font-size: 16px;
-            color: #d4c0a8;
-            max-width: 620px;
-            margin: 0 auto 30px;
-        }
-        .tester-steps {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-            text-align: left;
-            margin-bottom: 25px;
-        }
-        .tester-step {
-            background: rgba(15, 8, 5, 0.6);
-            border: 1px solid #4a2e1e;
-            border-radius: 14px;
-            padding: 22px;
-        }
-        .tester-step .badge-num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            background: linear-gradient(135deg, #d94b2b 0%, #ff8c42 100%);
-            color: #fff;
-            border-radius: 50%;
-            font-weight: 800;
-            font-size: 15px;
-            margin-bottom: 12px;
-        }
-        .tester-step h4 {
-            font-size: 16px;
-            color: #ffb84d;
-            margin-bottom: 8px;
-        }
-        .tester-step p {
-            font-size: 14px;
-            color: #d4c0a8;
             margin-bottom: 14px;
         }
-        .tester-step .btn {
-            padding: 10px 20px;
-            font-size: 14px;
-            width: 100%;
-            justify-content: center;
-        }
-        .tester-note {
-            background: rgba(15, 8, 5, 0.6);
-            border-left: 3px solid #ffb84d;
-            border-radius: 8px;
-            padding: 14px 18px;
-            text-align: left;
-            margin-top: 20px;
-            font-size: 13.5px;
+        .download-section > p {
+            font-size: 16px;
             color: #d4c0a8;
+            max-width: 560px;
+            margin: 0 auto 30px;
+            line-height: 1.7;
         }
-        .tester-note a { color: #ff8c42; text-decoration: none; font-weight: 600; }
-        .tester-note a:hover { text-decoration: underline; }
-        .already-tester {
-            margin-top: 15px;
+        .download-section .btn-primary {
+            font-size: 18px;
+            padding: 18px 40px;
+            box-shadow: 0 8px 24px rgba(217, 75, 43, 0.4);
+        }
+        .download-badges {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 26px;
+        }
+        .download-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             font-size: 14px;
             color: #b8956a;
+            font-weight: 600;
         }
-        .already-tester a { color: #ff8c42; font-weight: 600; text-decoration: none; }
-        .already-tester a:hover { text-decoration: underline; }
+        .download-badge span { font-size: 18px; }
 
         /* =========================
            FINAL CTA
@@ -582,7 +543,7 @@
         }
 
         /* =========================
-           CALCULATOR SECTION (NEW)
+           CALCULATOR SECTION
         ========================= */
         .calculator-card {
             background: linear-gradient(135deg, #2b1a12 0%, #1f1109 100%);
@@ -754,8 +715,9 @@
             .section-header p { font-size: 15px; }
             section { padding: 50px 0; }
             .screenshot { width: 300px; }
-            .tester-section { padding: 30px 20px; }
-            .tester-section h2 { font-size: 24px; }
+            .download-section { padding: 36px 20px; }
+            .download-section h2 { font-size: 24px; }
+            .download-section .btn-primary { font-size: 16px; padding: 16px 30px; }
             .final-cta h2 { font-size: 26px; }
             .btn { padding: 12px 22px; font-size: 14px; }
             .calculator-card { padding: 20px; }
@@ -783,7 +745,7 @@
             <a href="#features">Features</a>
             <a href="#calculator">Calculator</a>
             <a href="#how-to-play">How to Play</a>
-            <a href="#tester">Become Tester</a>
+            <a href="#download">Download</a>
             <a href="privacy_policy.html">Privacy</a>
             <a href="termsofservice.html">Terms</a>
         </div>
@@ -804,7 +766,9 @@
                 <br><strong>New: Fan Calculator for physical play!</strong>
             </p>
             <div class="hero-cta">
-                <a href="#tester" class="btn btn-primary">🧪 Become a Tester</a>
+                <a href="https://play.google.com/store/apps/details?id=com.johniriantosusanto.redpandamahjong"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-primary">▶ Get it on Google Play</a>
                 <a href="#calculator" class="btn btn-outline">🀄 Try Fan Calculator</a>
             </div>
         </div>
@@ -895,7 +859,7 @@
     </section>
 
     <!-- =========================
-         FAN CALCULATOR (NEW)
+         FAN CALCULATOR
     ========================= -->
     <section id="calculator">
         <div class="container">
@@ -988,7 +952,7 @@
                 <div class="step-card">
                     <div class="step-number">1</div>
                     <h3>Install the Game</h3>
-                    <p>Download from Google Play, or join as a closed tester via Google Group.</p>
+                    <p>Download Red Panda Mahjong for free from Google Play — available worldwide.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-number">2</div>
@@ -1055,56 +1019,26 @@
     </section>
 
     <!-- =========================
-         TESTER
+         DOWNLOAD (formerly Tester)
     ========================= -->
-    <section id="tester">
+    <section id="download">
         <div class="container">
-            <div class="tester-section">
-                <h2>🎮 Join as a Closed Tester</h2>
+            <div class="download-section">
+                <h2>🎉 Now Available on Google Play!</h2>
                 <p>
-                    Help us polish Red Panda Mahjong! Follow these 2 easy steps
-                    to join the testing program.
+                    Red Panda Mahjong is officially live. Download it for free and start your
+                    cozy Mahjong adventure today — on your phone, tablet, or Android TV.
                 </p>
 
-                <div class="tester-steps">
-                    <div class="tester-step">
-                        <div class="badge-num">1</div>
-                        <h4>Join Google Group</h4>
-                        <p>
-                            Use the Gmail account you want to test with, then click below
-                            and select <strong>Request to join</strong>.
-                        </p>
-                        <a href="https://groups.google.com/g/john-development-studio"
-                           target="_blank" rel="noopener noreferrer"
-                           class="btn btn-primary">📨 Join Google Group →</a>
-                    </div>
+                <a href="https://play.google.com/store/apps/details?id=com.johniriantosusanto.redpandamahjong"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-primary">▶ Get it on Google Play</a>
 
-                    <div class="tester-step">
-                        <div class="badge-num">2</div>
-                        <h4>Join Testing on Google Play</h4>
-                        <p>
-                            After joining the Group, open the Testing link below with the
-                            same Google account, then install the app.
-                        </p>
-                        <a href="https://play.google.com/apps/testing/com.johniriantosusanto.redpandamahjong"
-                           target="_blank" rel="noopener noreferrer"
-                           class="btn btn-secondary">▶ Join Testing on Google Play</a>
-                    </div>
+                <div class="download-badges">
+                    <span class="download-badge"><span>📱</span> Android Phone &amp; Tablet</span>
+                    <span class="download-badge"><span>📺</span> Android TV</span>
+                    <span class="download-badge"><span>💸</span> 100% Free</span>
                 </div>
-
-                <div class="tester-note">
-                    ℹ️ <strong>Important:</strong> The Play Store testing link <em>only works</em>
-                    after you've joined the Google Group and waited 5–10 minutes.
-                    Make sure you use the <strong>same Google account</strong> on both the Group and Play Store.
-                    If you see <code>"App not available"</code>, clear Play Store cache:
-                    <code>Settings → Apps → Google Play Store → Storage → Clear Cache</code>.
-                </div>
-
-                <p class="already-tester">
-                    Already registered as a tester?
-                    <a href="https://play.google.com/store/apps/details?id=com.johniriantosusanto.redpandamahjong"
-                       target="_blank" rel="noopener noreferrer">Open directly on Google Play →</a>
-                </p>
             </div>
         </div>
     </section>
@@ -1115,10 +1049,10 @@
     <section class="final-cta">
         <div class="container">
             <h2>Ready to Meet Your New Mahjong Buddy?</h2>
-            <p>Join the testing program and start your cozy Mahjong adventure today. It's free to play!</p>
-            <a href="https://play.google.com/apps/testing/com.johniriantosusanto.redpandamahjong"
+            <p>Download Red Panda Mahjong now and start your cozy Mahjong adventure today. It's free to play!</p>
+            <a href="https://play.google.com/store/apps/details?id=com.johniriantosusanto.redpandamahjong"
                target="_blank" rel="noopener noreferrer"
-               class="btn btn-primary">▶ Join Testing on Google Play</a>
+               class="btn btn-primary">▶ Get it on Google Play</a>
         </div>
     </section>
 
@@ -1406,10 +1340,6 @@
                 }
             }
 
-            // Also try Kong? A kong counts as a meld but uses 4 tiles. In standard hand, a kong is a meld but we need to handle it.
-            // For simplicity in this calculator, we treat kongs as triplets + extra tile? Actually a kong is a set of 4, but in a 14-tile hand, a kong would mean we have 15 tiles? No, in mahjong, a kong is declared and you draw a replacement tile, so the hand still has 14 tiles in hand (plus the kong meld which is 4 tiles but counts as one set). For hand decomposition, we can treat a kong as a triplet plus an extra tile that must be used elsewhere? That's messy. For simplicity, we'll ignore kongs in the calculator (since they are rare in a 14-tile winning hand without replacement draws). We'll just note that kongs are not fully supported in this simplified calculator. But we can check for quads and treat them as two pairs? No.
-            // For now, we'll skip kong handling. The calculator works for standard hands without kongs.
-
             return false;
         }
 
@@ -1500,8 +1430,6 @@
                 fans.push({ name: 'Four Winds', value: 8 });
             }
 
-            // Check for all chows? Hard to detect with counts alone. Skip.
-
             // Check for pure straight (1-9 in one suit) - simplified: if we have 1,2,3,4,5,6,7,8,9 of one suit (at least one each)
             for (const suit of ['m','p','s']) {
                 let hasAll = true;
@@ -1526,8 +1454,6 @@
             if (!hasTerminalOrHonor) {
                 fans.push({ name: 'All Simples', value: 1 });
             }
-
-            // Check for seat wind / round wind? Not enough context, skip.
 
             // Add base fan
             if (fans.length === 0) {
@@ -1572,7 +1498,6 @@
                 fanListDiv.appendChild(badge);
             });
 
-            // Add base fan if total is 0? Already handled.
             // Add note about simplified calculation
             const note = document.createElement('span');
             note.className = 'fan-badge';
