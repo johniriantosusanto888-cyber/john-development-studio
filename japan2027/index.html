@@ -42,6 +42,12 @@
   .food-cta a{display:inline-block;background:linear-gradient(135deg,#e8437a,#ff8fb1);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;text-decoration:none;box-shadow:0 4px 14px rgba(232,67,122,.25)}
   .food-cta a:hover{filter:brightness(1.05)}
   .food-cta p{font-size:.86rem;color:var(--gray);margin-top:8px}
+  .hotel-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .hotel-actions a{display:inline-block;text-decoration:none;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:10px;transition:filter .2s}
+  .hotel-actions a:hover{filter:brightness(1.05)}
+  .btn-route{background:var(--pink);color:#fff}
+  .btn-map{background:#fff;color:var(--pink);border:2px solid var(--pink)}
+  .btn-kix{background:#2b2b3a;color:#fff}
   .floating-food{position:fixed;bottom:20px;right:20px;background:#e8437a;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(232,67,122,.35);z-index:99;font-size:.9rem}
   .floating-food:hover{background:#c73565}
   footer{text-align:center;color:var(--gray);font-size:.85rem;padding:20px}
@@ -91,8 +97,17 @@
     <p><strong>Nama Jepang:</strong> ホテルアーロンウエスト</p>
     <p><strong>Nomor telepon:</strong> +81 6-6684-9518 (konfirmasi ulang via platform pemesanan)</p>
     <p class="tag">Shinsekai</p><p class="tag">Dapur</p><p class="tag">9 malam</p>
+
+    <div class="hotel-actions">
+      <a class="btn-route" href="https://www.google.com/maps/dir/?api=1&destination=34.6486,135.5038&travelmode=transit" target="_blank" rel="noopener">🧭 Rute ke Hotel</a>
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Aaron+West+Osaka+3+Chome-2-4+Ebisunishi+Naniwa+Ward+Osaka" target="_blank" rel="noopener">📍 Lihat di Maps</a>
+      <a class="btn-kix" href="https://www.google.com/maps/dir/?api=1&origin=Kansai+International+Airport&destination=34.6486,135.5038&travelmode=transit" target="_blank" rel="noopener">✈️ Dari KIX ke Hotel</a>
+    </div>
   </div>
-  <div class="note"><strong>Stasiun terdekat:</strong> Shin-Imamiya (JR/Nankai) ±5 menit · Dobutsuen-mae (Metro) ±7–10 menit.</div>
+  <div class="note">
+    <strong>Stasiun terdekat:</strong> Shin-Imamiya (JR/Nankai) ±5 menit · Dobutsuen-mae (Metro) ±7–10 menit.<br>
+    <strong>Cara pergi dari KIX:</strong> Naik <strong>Nankai Airport Express</strong> (±45 menit, ¥970) ke <strong>Shin-Imamiya</strong>, lalu jalan kaki ±5 menit ke hotel. Alternatif: Nankai Rapi:t (±40 menit, ±¥1.670).
+  </div>
 </section>
 
 <!-- ================= AKTIVITAS ================= -->
