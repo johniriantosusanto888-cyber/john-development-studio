@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Osaka & Kyoto Food Map v10</title>
+<title>Osaka & Kyoto Food Map v11 — GPS Nearby</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--green:#1f5e4b;--ink:#2b2b2b;--shadow:0 6px 18px rgba(0,0,0,.10);--bg:#f6f1e7;}
@@ -17,16 +17,23 @@ h1{font-size:20px;margin:0;}
 .filter-label{font-size:11.5px;font-weight:800;color:var(--green);min-width:78px;}
 .chip{border:2px solid #d9cfbc;background:#fff;color:#4a4238;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;}
 .chip.active{background:var(--green);color:#fff;border-color:var(--green);}
+.gps-btn{border:2px solid #e8437a;background:#fff;color:#e8437a;font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;}
+.gps-btn:hover{background:#ffe3ee;}
+.gps-btn.active{background:#e8437a;color:#fff;}
+.gps-btn.clear{border-color:#6b6358;color:#6b6358;}
+.gps-btn.clear:hover{background:#eee;}
 .layout{display:grid;grid-template-columns:350px 1fr;gap:12px;padding:8px 16px 14px;height:calc(100vh - 190px);min-height:560px;}
 #map{height:100%;border-radius:16px;box-shadow:var(--shadow);border:1px solid #e5dccb;}
 .side{display:flex;flex-direction:column;gap:10px;overflow:hidden;}
 .list{overflow:auto;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:8px;flex:1;}
-.item{padding:8px 10px;border-radius:10px;cursor:pointer;border-left:5px solid #ccc;margin-bottom:6px;font-size:12px;line-height:1.3;}
+.item{padding:8px 10px;border-radius:10px;cursor:pointer;border-left:5px solid #ccc;margin-bottom:6px;font-size:12px;line-height:1.3;position:relative;}
 .item:hover{background:#f3efe6;}
 .item.active{background:#eaf3ef;box-shadow:inset 0 0 0 2px var(--green);}
 .item b{display:block;font-size:12.5px;}
 .item small{color:#7a7064;font-size:10.5px;display:block;}
 .stars{color:#e6a700;font-size:11px;letter-spacing:1px;}
+.dist-badge{position:absolute;top:8px;right:8px;background:#e8437a;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;}
+.dist-badge.near{background:#1f5e4b;}
 .detail{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:12px;font-size:12.5px;display:none;max-height:46%;overflow:auto;}
 .detail h3{margin:0 0 6px;font-size:15px;color:var(--green);}
 .detail p{margin:0 0 6px;color:#5b5248;line-height:1.5;}
@@ -44,6 +51,7 @@ h1{font-size:20px;margin:0;}
   50%{box-shadow:0 0 0 14px rgba(232,67,122,0);transform:scale(1.25);}
   100%{box-shadow:0 0 0 0 rgba(232,67,122,0);transform:scale(1);}
 }
+.my-loc-pin{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2980b9;border:3px solid #fff;box-shadow:0 0 0 6px rgba(41,128,185,.25);}
 .legend{position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.92);border-radius:10px;padding:8px 10px;font-size:11px;z-index:500;line-height:1.6;box-shadow:var(--shadow);}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;}
 .count{font-size:11px;color:#6b6358;padding:0 16px 4px;}
@@ -55,8 +63,8 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
 
 <header>
   <div>
-    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v10</span></h1>
-    <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Payment info • Click pin/name for blinking highlight</div>
+    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v11</span></h1>
+    <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Payment info • GPS nearby</div>
   </div>
 </header>
 
@@ -72,6 +80,12 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
   <div class="filter-row">
     <span class="filter-label">🍽️ Category:</span>
     <div id="catFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">📡 Location:</span>
+    <button id="gpsBtn" class="gps-btn">📍 Use My Location (GPS)</button>
+    <button id="clearGpsBtn" class="gps-btn clear" style="display:none">✖ Clear Location</button>
+    <span id="gpsStatus" style="font-size:11px;color:#6b6358;"></span>
   </div>
 </div>
 <div class="count" id="count"></div>
@@ -93,7 +107,7 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
   <div id="map"></div>
 </div>
 
-<footer>* Pin "±" = approximate area. ⭐ rating based on Tabelog & reviews. Payment info is a guide — confirm locally. Check Google Maps before visiting.</footer>
+<footer>* Pin "±" = approximate area. ⭐ rating based on Tabelog & reviews. Payment info is a guide — confirm locally. GPS uses your browser location.</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -234,11 +248,26 @@ const PLACES = [
 ];
 
 let map, markers=[], activeCity="all", activeArea="all", activeCat="all", currentBlink=null;
+let userLat=null, userLng=null, userMarker=null, userCircle=null;
 const listEl=document.getElementById('list');
 const detail=document.getElementById('detail');
 const countEl=document.getElementById('count');
+const gpsStatus=document.getElementById('gpsStatus');
 
 function starsStr(n){return "⭐".repeat(n);}
+
+function haversine(lat1, lon1, lat2, lon2){
+  const R=6371;
+  const dLat=(lat2-lat1)*Math.PI/180;
+  const dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function distStr(km){
+  if(km<1) return Math.round(km*1000)+" m";
+  return km.toFixed(2)+" km";
+}
 
 function initMap(){
   map=L.map('map').setView([34.67,135.51], 12);
@@ -291,7 +320,8 @@ function selectPlace(p, num, m){
   detail.style.display='block';
   document.getElementById('dTitle').innerHTML=`<span class="num">${num}</span>${p.n}`;
   document.getElementById('dStars').textContent=starsStr(p.rating);
-  document.getElementById('dMeta').textContent=`📍 ${AREAS[p.a].label} • 🚉 ${p.st} • 💴 ${p.price}`;
+  const distTxt=(userLat!==null)?` • 📏 ${distStr(haversine(userLat,userLng,p.lat,p.lng))}`:'';
+  document.getElementById('dMeta').textContent=`📍 ${AREAS[p.a].label} • 🚉 ${p.st} • 💴 ${p.price}${distTxt}`;
   let desc=`${p.addr}${p.approx?' <b>(± approximate area)</b>':''}`;
   if(p.hours) desc+=`<br><small>🕒 ${p.hours}</small>`;
   if(p.pay) desc+=`<br><small>💳 Payment: ${p.pay}</small>`;
@@ -317,26 +347,87 @@ function render(){
     if(matches(p)) m.addTo(map); else m.remove();
   });
 
-  listEl.innerHTML='';
-  let shown=0;
+  // Build list with optional distance sorting
+  let visible=[];
   markers.forEach(({p,num})=>{
     if(!matches(p)) return;
-    shown++;
+    let d=null;
+    if(userLat!==null) d=haversine(userLat,userLng,p.lat,p.lng);
+    visible.push({p,num,d});
+  });
+  if(userLat!==null) visible.sort((a,b)=>a.d-b.d);
+
+  listEl.innerHTML='';
+  const nearestNum = (userLat!==null && visible.length) ? visible[0].num : null;
+  visible.forEach(({p,num,d})=>{
     const el=document.createElement('div');
     el.className='item'; el.dataset.num=num;
     el.style.borderLeftColor=CATS[p.c].color;
-    el.innerHTML=`<b><span class="num">${num}</span>${p.n}</b>
+    let badge='';
+    if(d!==null){
+      badge=`<span class="dist-badge ${num===nearestNum?'near':''}">${num===nearestNum?'Nearest · ':''}${distStr(d)}</span>`;
+    }
+    el.innerHTML=`${badge}<b><span class="num">${num}</span>${p.n}</b>
       <span class="stars">${starsStr(p.rating)}</span>
       <small>${AREAS[p.a].label} • ${p.st} • ${p.price}</small>
       <small>💳 ${p.pay}</small>`;
     el.onclick=()=>selectPlace(p, num, markers.find(x=>x.num===num).m);
     listEl.appendChild(el);
   });
-  countEl.textContent=`Showing ${shown} of ${PLACES.length} places`;
+  countEl.textContent=`Showing ${visible.length} of ${PLACES.length} places${userLat!==null?' · sorted by distance from you':''}`;
   detail.style.display='none';
 
-  const vis=markers.filter(({p})=>matches(p)).map(({p})=>[p.lat,p.lng]);
-  if(vis.length) map.fitBounds(vis,{padding:[40,40],maxZoom:15});
+  // Fit bounds
+  if(visible.length){
+    if(userLat!==null && visible.length>1){
+      const pts=[[userLat,userLng]];
+      visible.slice(0,10).forEach(({p})=>pts.push([p.lat,p.lng]));
+      map.fitBounds(pts,{padding:[40,40],maxZoom:16});
+    } else {
+      const pts=visible.map(({p})=>[p.lat,p.lng]);
+      map.fitBounds(pts,{padding:[40,40],maxZoom:15});
+    }
+  }
+}
+
+function setUserLocation(lat,lng){
+  userLat=lat; userLng=lng;
+  if(userMarker) map.removeLayer(userMarker);
+  if(userCircle) map.removeLayer(userCircle);
+  const icon=L.divIcon({className:'',html:'<div class="my-loc-pin"></div>',iconSize:[22,22],iconAnchor:[11,11]});
+  userMarker=L.marker([lat,lng],{icon}).addTo(map).bindTooltip("You are here",{direction:'top',offset:[0,-12]});
+  userCircle=L.circle([lat,lng],{radius:300,color:'#2980b9',fillColor:'#2980b9',fillOpacity:.12,weight:1}).addTo(map);
+  gpsStatus.textContent=`Location set (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+  document.getElementById('gpsBtn').classList.add('active');
+  document.getElementById('clearGpsBtn').style.display='inline-block';
+  render();
+}
+
+function clearUserLocation(){
+  userLat=null; userLng=null;
+  if(userMarker){ map.removeLayer(userMarker); userMarker=null; }
+  if(userCircle){ map.removeLayer(userCircle); userCircle=null; }
+  gpsStatus.textContent='';
+  document.getElementById('gpsBtn').classList.remove('active');
+  document.getElementById('clearGpsBtn').style.display='none';
+  render();
+}
+
+function requestGPS(){
+  if(!navigator.geolocation){
+    gpsStatus.textContent='Geolocation not supported by this browser.';
+    return;
+  }
+  gpsStatus.textContent='Getting your location…';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      setUserLocation(pos.coords.latitude, pos.coords.longitude);
+    },
+    err=>{
+      gpsStatus.textContent='Unable to get location: '+err.message;
+    },
+    {enableHighAccuracy:true, timeout:10000, maximumAge:60000}
+  );
 }
 
 function rebuildAreaChips(){
@@ -390,6 +481,9 @@ function initFilters(){
     };
     cfCat.appendChild(b);
   });
+
+  document.getElementById('gpsBtn').addEventListener('click', requestGPS);
+  document.getElementById('clearGpsBtn').addEventListener('click', clearUserLocation);
 }
 
 initMap();
