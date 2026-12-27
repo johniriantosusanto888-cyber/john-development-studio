@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Osaka & Kyoto Food Map v16 — Clean Chain Names</title>
+<title>Osaka & Kyoto Food Map v17 — Corrected Coordinates</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--green:#1f5e4b;--ink:#2b2b2b;--shadow:0 6px 18px rgba(0,0,0,.10);--bg:#f6f1e7;}
@@ -64,7 +64,7 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
 
 <header>
   <div>
-    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v16</span></h1>
+    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v17</span></h1>
     <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Payment info • GPS nearby • Hotel pin</div>
   </div>
 </header>
@@ -151,10 +151,11 @@ const AREAS = {
   arashiyama: {label:"Kyoto · Arashiyama", city:"kyoto"}
 };
 
+// Corrected hotel coordinate (based on NAVITIME / Google Maps link)
 const HOTEL = {
   name:"Hotel Aaron West, Osaka",
-  lat:34.6486,
-  lng:135.5038,
+  lat:34.651271,
+  lng:135.504128,
   addr:"3 Chome-2-4 Ebisunishi, Naniwa-ku, Osaka"
 };
 
@@ -236,14 +237,14 @@ const PLACES = [
   {n:"Hama Sushi Tamade Ekimae", c:"seafood", a:"nishinari", lat:34.6255, lng:135.4955, price:"Tuna ¥120, Salmon ¥100", addr:"2-7-14 Tamade Nishi, Nishinari-ku, Osaka", st:"Tamade Station Exit 5 (1 min)", approx:false, rating:4, hours:"05:00-03:00 daily", note:"Accepts credit cards, e-money, QR", pay:"Cash / Credit card / E-money / QR"},
 
   // ===== CHAIN RESTAURANTS =====
-  // --- Near Hotel (clean names, no "near hotel" suffix) ---
-  {n:"Nakau Haginichaya", c:"chain", a:"shinsekai", lat:34.6455, lng:135.5015, price:"Oyakodon ¥500-800", addr:"Haginochaya, Nishinari-ku, Osaka", st:"Shin-Imamiya Station (551m)", approx:true, rating:3, hours:"04:00-03:00", note:"Closest beef bowl/oyakodon to Aaron West Hotel. Coordinates are approximate area.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 萩之茶屋店 大阪"},
-  {n:"Nakau Ebisu", c:"chain", a:"shinsekai", lat:34.6475, lng:135.5025, price:"Oyakodon ¥500-800", addr:"Ebisu area, Naniwa-ku, Osaka", st:"Shin-Imamiya Station (567m)", approx:true, rating:3, hours:"04:00-03:00", note:"Near hotel. Coordinates are approximate area.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 恵美須店 大阪"},
-  {n:"Matsuya Ebisucho", c:"chain", a:"shinsekai", lat:34.6480, lng:135.5040, price:"Gyudon ¥400-800", addr:"Ebisucho area, Naniwa-ku, Osaka", st:"Ebisucho Station (603m)", approx:true, rating:3, hours:"24 hours", note:"Closest Matsuya to hotel. Coordinates are approximate area.", pay:"Cash / Credit card / IC", search:"Matsuya 恵美須町店 大阪"},
-  {n:"Sukiya Daikokucho Ekimae", c:"chain", a:"shinsekai", lat:34.6470, lng:135.4955, price:"Gyudon ¥400-800", addr:"Daikokucho Station area, Naniwa-ku, Osaka", st:"Daikokucho Station (619m)", approx:true, rating:3, hours:"24 hours", note:"Closest Sukiya to hotel. Coordinates are approximate area.", pay:"Cash / Credit card / IC", search:"Sukiya 大国町駅前店 大阪"},
-  {n:"Sukiya Sakaisuji Ebisucho", c:"chain", a:"shinsekai", lat:34.6478, lng:135.5055, price:"Gyudon ¥400-800", addr:"Sakaisuji Ebisucho, Naniwa-ku, Osaka", st:"Ebisucho Station (789m)", approx:true, rating:3, hours:"24 hours", note:"Near hotel. Google Maps shows ~9 min walk from Hotel Aaron West. Coordinates are approximate area.", pay:"Cash / Credit card / IC", search:"Sukiya 堺筋恵美須町店 大阪"},
-  {n:"Yoshinoya Daikokucho", c:"chain", a:"shinsekai", lat:34.6465, lng:135.4960, price:"Gyudon ¥400-800", addr:"Daikokucho Station area, Naniwa-ku, Osaka", st:"Daikokucho Station (714m)", approx:true, rating:3, hours:"Varies", note:"Closest Yoshinoya to hotel. Coordinates are approximate area.", pay:"Cash / Credit card / IC", search:"Yoshinoya 大国町店 大阪"},
-  {n:"Yoshinoya Ebisucho", c:"chain", a:"shinsekai", lat:34.6490, lng:135.5055, price:"Gyudon ¥400-800", addr:"Ebisucho area, Naniwa-ku, Osaka", st:"Ebisucho Station (731m)", approx:true, rating:3, hours:"Varies", note:"Near hotel. Coordinates are approximate area.", pay:"Cash / Credit card / IC", search:"Yoshinoya 恵美須町店 大阪"},
+  // --- Corrected coordinates near Hotel Aaron West ---
+  {n:"Nakau Haginichaya", c:"chain", a:"shinsekai", lat:34.6435, lng:135.5010, price:"Oyakodon ¥500-800", addr:"2-5-12 Hanazonokita, Nishinari-ku, Osaka", st:"Shin-Imamiya Station (551m)", approx:true, rating:3, hours:"04:00-03:00", note:"Closest beef bowl/oyakodon to Aaron West Hotel. Coordinates based on official address.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 萩之茶屋店 大阪"},
+  {n:"Nakau Ebisu", c:"chain", a:"shinsekai", lat:34.6535, lng:135.5035, price:"Oyakodon ¥500-800", addr:"2-8-16 Ebisunishi, Naniwa-ku, Osaka", st:"Shin-Imamiya Station (567m)", approx:true, rating:3, hours:"04:00-03:00", note:"Near hotel. Coordinates based on official address.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 恵美須店 大阪"},
+  {n:"Matsuya Ebisucho", c:"chain", a:"shinsekai", lat:34.6555, lng:135.5045, price:"Gyudon ¥400-800", addr:"2-1-32 Ebisunishi, Naniwa-ku, Osaka", st:"Ebisucho Station (603m)", approx:true, rating:3, hours:"24 hours", note:"Closest Matsuya to hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Matsuya 恵美須町店 大阪"},
+  {n:"Sukiya Daikokucho Ekimae", c:"chain", a:"shinsekai", lat:34.6465, lng:135.4955, price:"Gyudon ¥400-800", addr:"3-11-10 Shikitsuhigashi, Naniwa-ku, Osaka", st:"Daikokucho Station (619m)", approx:true, rating:3, hours:"24 hours", note:"Closest Sukiya to hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Sukiya 大国町駅前店 大阪"},
+  {n:"Sukiya Sakaisuji Ebisucho", c:"chain", a:"shinsekai", lat:34.6568, lng:135.5060, price:"Gyudon ¥400-800", addr:"5-13-18 Nipponbashi, Naniwa-ku, Osaka", st:"Ebisucho Station (789m)", approx:true, rating:3, hours:"24 hours", note:"Near hotel. Google Maps shows ~7 min walk from Hotel Aaron West. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Sukiya 堺筋恵美須町店 大阪"},
+  {n:"Yoshinoya Daikokucho", c:"chain", a:"shinsekai", lat:34.6460, lng:135.4960, price:"Gyudon ¥400-800", addr:"2-5-11 Shikitsuhigashi, Naniwa-ku, Osaka", st:"Daikokucho Station (714m)", approx:true, rating:3, hours:"Varies", note:"Closest Yoshinoya to hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Yoshinoya 大国町店 大阪"},
+  {n:"Yoshinoya Ebisucho", c:"chain", a:"shinsekai", lat:34.6565, lng:135.5055, price:"Gyudon ¥400-800", addr:"5-13-9 Nipponbashi, Naniwa-ku, Osaka", st:"Ebisucho Station (731m)", approx:true, rating:3, hours:"Varies", note:"Near hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Yoshinoya 恵美須町店 大阪"},
 
   // --- Sushiro Osaka ---
   {n:"Sushiro Dotonbori", c:"chain", a:"dotonbori", lat:34.6685, lng:135.5015, price:"¥150-/plate", addr:"中座くいだおれビル 2F, 1-7-21 Dotonbori, Chuo-ku, Osaka", st:"Namba Exit 14 (5 min)", approx:false, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
@@ -429,7 +430,6 @@ function selectPlace(p, num, m){
   desc+=`<br><small>Category: ${CATS[p.c].label} • Rating: ${p.rating}/5</small>`;
   document.getElementById('dDesc').innerHTML=desc;
 
-  // Search query: use custom search if available, else name + Japan
   const q=encodeURIComponent(p.search || `${p.n} Japan`);
   document.getElementById('dMap').href=`https://www.google.com/maps/search/?api=1&query=${q}`;
   document.getElementById('dRoute').href=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
