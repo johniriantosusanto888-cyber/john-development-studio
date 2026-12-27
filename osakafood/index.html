@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Osaka & Kyoto Food Map v6 — Shinsekai + Rating + Kyoto</title>
+<title>Osaka & Kyoto Food Map v8</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--green:#1f5e4b;--ink:#2b2b2b;--shadow:0 6px 18px rgba(0,0,0,.10);--bg:#f6f1e7;}
@@ -49,22 +49,22 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
 
 <header>
   <div>
-    <h1>OSAKA & KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v6</span></h1>
-    <div class="sub">Filter Kota + Daerah + Kategori • Peta OpenStreetMap asli • ⭐ rating • Klik pin untuk detail</div>
+    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v8</span></h1>
+    <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Click pin for details</div>
   </div>
 </header>
 
 <div class="filter-wrap">
   <div class="filter-row">
-    <span class="filter-label">🏙️ Kota:</span>
+    <span class="filter-label">🏙️ City:</span>
     <div id="cityFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
   </div>
   <div class="filter-row">
-    <span class="filter-label">📍 Daerah:</span>
+    <span class="filter-label">📍 Area:</span>
     <div id="areaFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
   </div>
   <div class="filter-row">
-    <span class="filter-label">🍽️ Kategori:</span>
+    <span class="filter-label">🍽️ Category:</span>
     <div id="catFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
   </div>
 </div>
@@ -79,26 +79,26 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
       <div class="meta" id="dMeta"></div>
       <p id="dDesc"></p>
       <div class="btns">
-        <a class="btn" id="dMap" target="_blank" rel="noopener">📍 Buka di Google Maps</a>
-        <a class="btn alt" id="dRoute" target="_blank" rel="noopener">🧭 Rute ke sini</a>
+        <a class="btn" id="dMap" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+        <a class="btn alt" id="dRoute" target="_blank" rel="noopener">🧭 Directions</a>
       </div>
     </div>
   </div>
   <div id="map"></div>
 </div>
 
-<footer>* Pin "±" = perkiraan area. Rating ⭐ berdasarkan popularitas Tabelog & ulasan. Cek Google Maps sebelum berangkat.</footer>
+<footer>* Pin "±" = approximate area. ⭐ rating based on Tabelog & reviews. Check Google Maps before visiting.</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const CITIES = {
-  all:   {label:"Semua Kota"},
+  all:   {label:"All Cities"},
   osaka: {label:"Osaka"},
   kyoto: {label:"Kyoto"}
 };
 
 const CATS = {
-  all:     {label:"Semua Kategori", color:"#1f5e4b"},
+  all:     {label:"All Categories", color:"#1f5e4b"},
   wagyu:   {label:"Wagyu/Yakiniku", color:"#d35400"},
   ramen:   {label:"Ramen", color:"#c0392b"},
   street:  {label:"Takoyaki/Kushikatsu/Onigiri", color:"#e67e22"},
@@ -109,17 +109,20 @@ const CATS = {
 };
 
 const AREAS = {
-  all:       {label:"Semua Daerah", city:"all"},
-  dotonbori: {label:"Dotonbori", city:"osaka"},
-  namba:     {label:"Namba", city:"osaka"},
-  kuromon:   {label:"Kuromon", city:"osaka"},
-  shinsekai: {label:"Shinsekai", city:"osaka"},
-  umeda:     {label:"Umeda", city:"osaka"},
-  other:     {label:"Osaka Area Lain", city:"osaka"},
-  fushimi:   {label:"Kyoto · Fushimi", city:"kyoto"},
-  uzumasa:   {label:"Kyoto · Uzumasa", city:"kyoto"},
-  kyostation:{label:"Kyoto · Station", city:"kyoto"},
-  kawaramachi:{label:"Kyoto · Kawaramachi", city:"kyoto"}
+  all:        {label:"All Areas", city:"all"},
+  dotonbori:  {label:"Dotonbori", city:"osaka"},
+  namba:      {label:"Namba", city:"osaka"},
+  kuromon:    {label:"Kuromon", city:"osaka"},
+  shinsekai:  {label:"Shinsekai", city:"osaka"},
+  umeda:      {label:"Umeda", city:"osaka"},
+  other:      {label:"Osaka Other", city:"osaka"},
+  fushimi:    {label:"Kyoto · Fushimi", city:"kyoto"},
+  uzumasa:    {label:"Kyoto · Uzumasa", city:"kyoto"},
+  kyostation: {label:"Kyoto · Station", city:"kyoto"},
+  kawaramachi:{label:"Kyoto · Kawaramachi", city:"kyoto"},
+  gion:       {label:"Kyoto · Gion", city:"kyoto"},
+  central:    {label:"Kyoto · Central", city:"kyoto"},
+  arashiyama: {label:"Kyoto · Arashiyama", city:"kyoto"}
 };
 
 const PLACES = [
@@ -131,7 +134,7 @@ const PLACES = [
   {n:"Yakiniku Matsumoto", c:"wagyu", a:"dotonbori", lat:34.6681, lng:135.5006, price:"Wagyu sukiyaki", addr:"1-3-11 Namba, Chuo Ward", st:"Namba Exit 14/17", approx:false, rating:4},
   {n:"Dearbros Omelette", c:"izakaya", a:"dotonbori", lat:34.6689, lng:135.5022, price:"2460 yen", addr:"Morigaki Bldg 1F, 1-8-16 Sennichimae", st:"Namba Exit 14/17", approx:false, rating:4},
   {n:"Oosaka Tonkatsu Dotonbori", c:"seafood", a:"dotonbori", lat:34.6684, lng:135.5020, price:"2500 yen/450gr", addr:"1-1-10 Sennichimae, Chuo Ward", st:"Namba Exit 14/17", approx:false, rating:4},
-  {n:"Chiyomatsu Tonkatsu", c:"seafood", a:"dotonbori", lat:34.6682, lng:135.5024, price:"2400 yen", addr:"Katsudon Chiyomatsu, 1-1-10 Sennichimae (kemungkinan sama/bersebelahan)", st:"Namba Exit 14/17", approx:true, rating:3},
+  {n:"Chiyomatsu Tonkatsu", c:"seafood", a:"dotonbori", lat:34.6682, lng:135.5024, price:"2400 yen", addr:"Katsudon Chiyomatsu, 1-1-10 Sennichimae (likely same/next door)", st:"Namba Exit 14/17", approx:true, rating:3},
   {n:"Kobe Beef Wanomiya", c:"wagyu", a:"dotonbori", lat:34.6688, lng:135.5008, price:"Kobe beef", addr:"神戸牛和ノ宮 なんば御堂筋店 area", st:"Namba Exit 14 (3 min)", approx:true, rating:4},
   {n:"Rikuro Cheesecake", c:"dessert", a:"dotonbori", lat:34.6667, lng:135.5003, price:"±1000 yen", addr:"3-2-28 Namba, Ebisubashi-suji", st:"Namba Exit 11 (2 min)", approx:false, rating:4},
   {n:"Yakitori Dotonbori", c:"izakaya", a:"dotonbori", lat:34.6690, lng:135.5025, price:"90 yen", addr:"Dotonbori area", st:"Namba Exit 14/17", approx:true, rating:2},
@@ -145,7 +148,7 @@ const PLACES = [
   {n:"Fukutaro Okonomiyaki", c:"izakaya", a:"namba", lat:34.6676, lng:135.5027, price:"1080-1580 yen", addr:"2-3-17 Sennichimae, Chuo-ku", st:"Namba Exit 14/17", approx:false, rating:5},
   {n:"Shinpachi Shokudo Ikan", c:"seafood", a:"namba", lat:34.6644, lng:135.5053, price:"1000 yen", addr:"1-5-15 Nipponbashi, Chuo-ku", st:"Nippombashi", approx:false, rating:4},
   {n:"Namba BBQ Yakiniku Wagyu", c:"wagyu", a:"namba", lat:34.6660, lng:135.5018, price:"±3000 yen", addr:"Namba area", st:"Namba Exit 14/17", approx:true, rating:3},
-  {n:"Hareruya Chicken", c:"izakaya", a:"namba", lat:34.6820, lng:135.5100, price:"±1500 yen", addr:"Awajimachi, Chuo-ku (file) / kemungkinan Hareluya Honmachi 1-9-16", st:"Kitahama/Sakaisuji-Hommachi (7-8 min)", approx:true, rating:3},
+  {n:"Hareruya Chicken", c:"izakaya", a:"namba", lat:34.6820, lng:135.5100, price:"±1500 yen", addr:"Awajimachi, Chuo-ku / possibly Hareluya Honmachi 1-9-16", st:"Kitahama/Sakaisuji-Hommachi (7-8 min)", approx:true, rating:3},
 
   // ===== OSAKA · KUROMON =====
   {n:"Onigiri Gorichan", c:"street", a:"kuromon", lat:34.6653, lng:135.5060, price:"±300-600 yen", addr:"1-20-9 Nipponbashi (Kuromon Market)", st:"Kintetsu Nippombashi (161m)", approx:false, rating:4},
@@ -153,53 +156,75 @@ const PLACES = [
   {n:"Kizu Market", c:"seafood", a:"kuromon", lat:34.6548, lng:135.5007, price:"±1000-3000 yen", addr:"2-2-8 Shikitsuhigashi, Naniwa Ward", st:"Nippombashi/Kintetsu", approx:false, rating:4},
 
   // ===== OSAKA · SHINSEKAI =====
-  {n:"Gifuya Honke (ぎふや本家)", c:"street", a:"shinsekai", lat:34.6495, lng:135.5045, price:"±1.000-2.000 yen", addr:"2-3-9 Ebisuhigashi, Naniwa-ku", st:"Dobutsuen-mae Exit 3 (319m)", approx:false, rating:5},
-  {n:"Fujiyama Kushikatsu Doteyaki (ふじやま)", c:"street", a:"shinsekai", lat:34.6492, lng:135.5050, price:"±1.000-3.000 yen (charge ¥363)", addr:"大阪府大阪市浪速区恵美須東3-2-19", st:"Dobutsuen-mae (238m)", approx:false, rating:4, hours:"10:30-23:30 (L.O. 22:30)", note:"Bisa reservasi, 57 kursi, smoking allowed"},
-  {n:"Shinsekai Oyaji no Kushiya (おやじの串や)", c:"street", a:"shinsekai", lat:34.6498, lng:135.5048, price:"±1.000-2.000 yen", addr:"大阪府大阪市浪速区恵美須東2-4-14", st:"Dobutsuen-mae (329m)", approx:false, rating:5, hours:"10:00-00:30 (L.O. 00:00)", note:"150 kursi, 22:00+ charge 10%"},
-  {n:"Nihonichi no Kushikatsu Yokozuna (横綱 通天閣店)", c:"street", a:"shinsekai", lat:34.6502, lng:135.5060, price:"±2.000-2.999 yen", addr:"大阪府大阪市浪速区恵美須東3-6-1", st:"Dobutsuen-mae Exit 5 (289m)", approx:false, rating:4, hours:"24 jam", note:"354 kursi, all non-smoking"},
-  {n:"Meidai Tsurukameya (名代 鶴亀家)", c:"street", a:"shinsekai", lat:34.6493, lng:135.5055, price:"±1.000-2.000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (334m)", approx:false, rating:4},
-  {n:"Kushikatsu Daikichi (大吉 新世界店)", c:"street", a:"shinsekai", lat:34.6496, lng:135.5052, price:"±1.000-2.000 yen", addr:"Shinsekai center, Naniwa-ku", st:"Dobutsuen-mae (314m)", approx:false, rating:4},
-  {n:"Ganso Kushikatsu Daruma (だるま 新世界総本店)", c:"street", a:"shinsekai", lat:34.6505, lng:135.5065, price:"±1.000-3.000 yen", addr:"2-3-9 Ebisuhigashi, Naniwa-ku", st:"Ebisucho Exit 3 (4 min)", approx:false, rating:5},
+  {n:"Gifuya Honke (ぎふや本家)", c:"street", a:"shinsekai", lat:34.6495, lng:135.5045, price:"±1,000-2,000 yen", addr:"2-3-9 Ebisuhigashi, Naniwa-ku", st:"Dobutsuen-mae Exit 3 (319m)", approx:false, rating:5},
+  {n:"Fujiyama Kushikatsu Doteyaki (ふじやま)", c:"street", a:"shinsekai", lat:34.6492, lng:135.5050, price:"±1,000-3,000 yen (charge ¥363)", addr:"大阪府大阪市浪速区恵美須東3-2-19", st:"Dobutsuen-mae (238m)", approx:false, rating:4, hours:"10:30-23:30 (L.O. 22:30)", note:"Reservations possible, 57 seats, smoking allowed"},
+  {n:"Shinsekai Oyaji no Kushiya (おやじの串や)", c:"street", a:"shinsekai", lat:34.6498, lng:135.5048, price:"±1,000-2,000 yen", addr:"大阪府大阪市浪速区恵美須東2-4-14", st:"Dobutsuen-mae (329m)", approx:false, rating:5, hours:"10:00-00:30 (L.O. 00:00)", note:"150 seats, 10% charge after 22:00"},
+  {n:"Nihonichi no Kushikatsu Yokozuna (横綱 通天閣店)", c:"street", a:"shinsekai", lat:34.6502, lng:135.5060, price:"±2,000-2,999 yen", addr:"大阪府大阪市浪速区恵美須東3-6-1", st:"Dobutsuen-mae Exit 5 (289m)", approx:false, rating:4, hours:"Open 24 hours", note:"354 seats, all non-smoking"},
+  {n:"Meidai Tsurukameya (名代 鶴亀家)", c:"street", a:"shinsekai", lat:34.6493, lng:135.5055, price:"±1,000-2,000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (334m)", approx:false, rating:4},
+  {n:"Kushikatsu Daikichi (大吉 新世界店)", c:"street", a:"shinsekai", lat:34.6496, lng:135.5052, price:"±1,000-2,000 yen", addr:"Shinsekai center, Naniwa-ku", st:"Dobutsuen-mae (314m)", approx:false, rating:4},
+  {n:"Ganso Kushikatsu Daruma (だるま 新世界総本店)", c:"street", a:"shinsekai", lat:34.6505, lng:135.5065, price:"±1,000-3,000 yen", addr:"2-3-9 Ebisuhigashi, Naniwa-ku", st:"Ebisucho Exit 3 (4 min)", approx:false, rating:5},
   {n:"Shinsekai Kankan Takoyaki (かんかん)", c:"street", a:"shinsekai", lat:34.6494, lng:135.5046, price:"±500-800 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (298m)", approx:false, rating:5},
-  {n:"Aji no Daimaru Takoyaki (味の大丸)", c:"street", a:"shinsekai", lat:34.6491, lng:135.5058, price:"±500-1.000 yen", addr:"Dekat Tennoji Zoo, Ebisuhigashi", st:"Dobutsuen-mae (327m)", approx:false, rating:4},
-  {n:"Horumon Dojo (ホルモン道場)", c:"wagyu", a:"shinsekai", lat:34.6490, lng:135.5040, price:"±2.000-4.000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (266m)", approx:false, rating:5},
-  {n:"Sumibi Yakiniku Kawakami (炭火焼肉 川上)", c:"wagyu", a:"shinsekai", lat:34.6508, lng:135.5063, price:"±3.000-5.000 yen", addr:"Tepat di bawah Tsutenkaku", st:"Ebisucho (409m)", approx:false, rating:4},
-  {n:"Daiko Sushi Minami (大興寿司 南店)", c:"seafood", a:"shinsekai", lat:34.6488, lng:135.5048, price:"±1.000-2.000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (200m)", approx:false, rating:5},
-  {n:"Sahei Sushi Honten (佐兵衛すし 本店)", c:"seafood", a:"shinsekai", lat:34.6487, lng:135.5045, price:"±1.000-2.000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (181m)", approx:false, rating:4},
-  {n:"Jumbo Fishing Boat Tsurikichi (つり吉)", c:"seafood", a:"shinsekai", lat:34.6500, lng:135.5055, price:"±2.000-4.000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (379m)", approx:false, rating:4},
-  {n:"Usagiya Okonomiyaki (うさぎや)", c:"izakaya", a:"shinsekai", lat:34.6502, lng:135.5058, price:"±1.000-2.000 yen", addr:"Ebisuhigashi, Naniwa-ku", st:"Ebisucho (216m)", approx:false, rating:4},
+  {n:"Aji no Daimaru Takoyaki (味の大丸)", c:"street", a:"shinsekai", lat:34.6491, lng:135.5058, price:"±500-1,000 yen", addr:"Near Tennoji Zoo, Ebisuhigashi", st:"Dobutsuen-mae (327m)", approx:false, rating:4},
+  {n:"Horumon Dojo (ホルモン道場)", c:"wagyu", a:"shinsekai", lat:34.6490, lng:135.5040, price:"±2,000-4,000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (266m)", approx:false, rating:5},
+  {n:"Sumibi Yakiniku Kawakami (炭火焼肉 川上)", c:"wagyu", a:"shinsekai", lat:34.6508, lng:135.5063, price:"±3,000-5,000 yen", addr:"Directly under Tsutenkaku", st:"Ebisucho (409m)", approx:false, rating:4},
+  {n:"Daiko Sushi Minami (大興寿司 南店)", c:"seafood", a:"shinsekai", lat:34.6488, lng:135.5048, price:"±1,000-2,000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (200m)", approx:false, rating:5},
+  {n:"Sahei Sushi Honten (佐兵衛すし 本店)", c:"seafood", a:"shinsekai", lat:34.6487, lng:135.5045, price:"±1,000-2,000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (181m)", approx:false, rating:4},
+  {n:"Jumbo Fishing Boat Tsurikichi (つり吉)", c:"seafood", a:"shinsekai", lat:34.6500, lng:135.5055, price:"±2,000-4,000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (379m)", approx:false, rating:4},
+  {n:"Usagiya Okonomiyaki (うさぎや)", c:"izakaya", a:"shinsekai", lat:34.6502, lng:135.5058, price:"±1,000-2,000 yen", addr:"Ebisuhigashi, Naniwa-ku", st:"Ebisucho (216m)", approx:false, rating:4},
 
   // ===== OSAKA · UMEDA =====
-  {n:"Komugi no Megami Ramen", c:"ramen", a:"umeda", lat:34.7022, lng:135.4950, price:"1000-2000 yen", addr:"KITTE Osaka 4F, 3-2-2 Umeda", st:"JR Osaka Station West Exit (terhubung langsung)", approx:false, rating:4},
+  {n:"Komugi no Megami Ramen", c:"ramen", a:"umeda", lat:34.7022, lng:135.4950, price:"1,000-2,000 yen", addr:"KITTE Osaka 4F, 3-2-2 Umeda", st:"JR Osaka Station West Exit (directly connected)", approx:false, rating:4},
   {n:"Hanshin Snack Park", c:"foodhall", a:"umeda", lat:34.7026, lng:135.4955, price:"Ramen 590-640 yen", addr:"Hanshin Dept Store B1, Umeda", st:"Hanshin Osaka Station", approx:false, rating:4},
-  {n:"Riku Cafe Fika", c:"dessert", a:"umeda", lat:34.7050, lng:135.4940, price:"±1000 yen", addr:"Grand Front Osaka South B1F, 4-20 Ofukacho", st:"JR Osaka Station", approx:false, rating:4},
-  {n:"Koushi Steak", c:"wagyu", a:"umeda", lat:34.6975, lng:135.4945, price:"1800 yen", addr:"Dojima Chida Bldg 1F, 1-5-37 Dojima, Kita-ku", st:"JR Kitashinchi (5 min)", approx:false, rating:4},
-  {n:"Osaka Fukushima Tachinomi", c:"izakaya", a:"umeda", lat:34.6954, lng:135.4860, price:"±1000-3000 yen", addr:"Fukushima area", st:"Fukushima Station (1 stop dari Osaka)", approx:true, rating:3},
+  {n:"Riku Cafe Fika", c:"dessert", a:"umeda", lat:34.7050, lng:135.4940, price:"±1,000 yen", addr:"Grand Front Osaka South B1F, 4-20 Ofukacho", st:"JR Osaka Station", approx:false, rating:4},
+  {n:"Koushi Steak", c:"wagyu", a:"umeda", lat:34.6975, lng:135.4945, price:"1,800 yen", addr:"Dojima Chida Bldg 1F, 1-5-37 Dojima, Kita-ku", st:"JR Kitashinchi (5 min)", approx:false, rating:4},
+  {n:"Osaka Fukushima Tachinomi", c:"izakaya", a:"umeda", lat:34.6954, lng:135.4860, price:"±1,000-3,000 yen", addr:"Fukushima area", st:"Fukushima Station (1 stop from Osaka)", approx:true, rating:3},
 
   // ===== OSAKA · OTHER =====
-  {n:"Yoshitake Amakusa Wagyu", c:"wagyu", a:"other", lat:34.6827, lng:135.5030, price:"Lunch set 2200 yen", addr:"Sanko Bldg Senba, 1-3-9 Minamihonmachi, Chuo-ku", st:"Sakaisuji-Hommachi Exit 1 (1 min)", approx:false, rating:4},
-  {n:"Nikuya Fukumatsu Tsutenkaku", c:"wagyu", a:"other", lat:34.6526, lng:135.5065, price:"1000-1600 yen", addr:"3-2-17 Ebisuhigashi, Naniwa-ku", st:"Dobutsuen-mae/Zoo-mae (1 min)", approx:false, rating:4},
+  {n:"Yoshitake Amakusa Wagyu", c:"wagyu", a:"other", lat:34.6827, lng:135.5030, price:"Lunch set 2,200 yen", addr:"Sanko Bldg Senba, 1-3-9 Minamihonmachi, Chuo-ku", st:"Sakaisuji-Hommachi Exit 1 (1 min)", approx:false, rating:4},
+  {n:"Nikuya Fukumatsu Tsutenkaku", c:"wagyu", a:"other", lat:34.6526, lng:135.5065, price:"1,000-1,600 yen", addr:"3-2-17 Ebisuhigashi, Naniwa-ku", st:"Dobutsuen-mae/Zoo-mae (1 min)", approx:false, rating:4},
   {n:"Gyoza Club Rocklee", c:"street", a:"other", lat:34.7045, lng:135.5115, price:"900 yen all you can eat", addr:"Ciel Bleu Tenma 2F, 5-5-28 Tenjinbashi, Kita-ku (Tachinomi Club Rocklee)", st:"JR Tenma / Tenjinbashisuji Rokuchome (3 min)", approx:false, rating:4},
-  {n:"512 Cafe & Bar Pancake", c:"dessert", a:"other", lat:34.6727, lng:135.4994, price:"Egg benedict 1750 / Matcha 2000 yen", addr:"Big Step South 1F/B1F, 2-9-28 Nishishinsaibashi", st:"Namba Exit 14/17", approx:false, rating:4},
-  {n:"Okonomiyaki Dontaku", c:"izakaya", a:"other", lat:34.7037, lng:135.5020, price:"±1000-1500 yen", addr:"16-12 Doyama-cho, Kita-ku", st:"Umeda/Namba", approx:false, rating:4},
-  {n:"Tempura Tendon Ebinoya", c:"seafood", a:"other", lat:34.7095, lng:135.5105, price:"1500 yen", addr:"Kuroishi Bldg, 2-3-21 Tenjinbashi (atau Ebinoya Tenroku 6-6-19)", st:"Tenjinbashisuji Rokuchome", approx:true, rating:3},
-  {n:"Jajanan Shinsaibashi", c:"street", a:"other", lat:34.6725, lng:135.5015, price:"±500-1500 yen", addr:"Shinsaibashi-suji area", st:"Shinsaibashi", approx:true, rating:3},
-
-  // ===== OSAKA · KYOTO HALAL (dari itinerary, ditambahkan ke Osaka) =====
-  {n:"GYUMON Kyoto Station (Halal)", c:"ramen", a:"other", lat:34.9858, lng:135.7588, price:"¥3.000-4.999", addr:"京都府京都市下京区辰巳町746-1 (7 min dari Kyoto Station)", st:"Kyoto Station (7 min walk)", approx:false, rating:4, hours:"12:00-22:00"},
-  {n:"GYUMON Volcano Kawaramachi (Halal)", c:"wagyu", a:"other", lat:35.0075, lng:135.7690, price:"¥3.000-4.999", addr:"京都府京都市下京区西木屋町通松原上ル三丁目市之町239-1 (3 min dari Kawaramachi)", st:"Kyoto-Kawaramachi (3 min)", approx:false, rating:4, hours:"12:00-22:00"},
+  {n:"512 Cafe & Bar Pancake", c:"dessert", a:"other", lat:34.6727, lng:135.4994, price:"Egg benedict 1,750 / Matcha 2,000 yen", addr:"Big Step South 1F/B1F, 2-9-28 Nishishinsaibashi", st:"Namba Exit 14/17", approx:false, rating:4},
+  {n:"Okonomiyaki Dontaku", c:"izakaya", a:"other", lat:34.7037, lng:135.5020, price:"±1,000-1,500 yen", addr:"16-12 Doyama-cho, Kita-ku", st:"Umeda/Namba", approx:false, rating:4},
+  {n:"Tempura Tendon Ebinoya", c:"seafood", a:"other", lat:34.7095, lng:135.5105, price:"1,500 yen", addr:"Kuroishi Bldg, 2-3-21 Tenjinbashi (or Ebinoya Tenroku 6-6-19)", st:"Tenjinbashisuji Rokuchome", approx:true, rating:3},
+  {n:"Jajanan Shinsaibashi", c:"street", a:"other", lat:34.6725, lng:135.5015, price:"±500-1,500 yen", addr:"Shinsaibashi-suji area", st:"Shinsaibashi", approx:true, rating:3},
 
   // ===== KYOTO · FUSHIMI =====
-  {n:"Miyako Bettei Torishizuku (京別邸 鶏雫)", c:"ramen", a:"fushimi", lat:34.9483, lng:135.7673, price:"¥1.000-1.999", addr:"京都府京都市伏見区深草開土町1 ConCon伏見稲荷B棟", st:"Keihan Fushimi Inari (4 min) / JR Inari (3 min)", approx:false, rating:4, hours:"08:00-10:30, 11:00-18:00 (L.O. 17:00); Senin tutup"},
+  {n:"Miyako Bettei Torishizuku (京別邸 鶏雫)", c:"ramen", a:"fushimi", lat:34.9483, lng:135.7673, price:"¥1,000-1,999", addr:"京都府京都市伏見区深草開土町1 ConCon伏見稲荷B棟", st:"Keihan Fushimi Inari (4 min) / JR Inari (3 min)", approx:false, rating:4, hours:"08:00-10:30, 11:00-18:00 (L.O. 17:00); Closed Monday", note:"Cash only"},
+  {n:"Gyukatsu Kyoto Katsugyu Fushimi Inari", c:"wagyu", a:"fushimi", lat:34.9455, lng:135.7710, price:"¥1,000-2,999", addr:"京都府京都市伏見区深草一ノ坪町38-13 リバーサイドハイツ1F", st:"Fushimi-Inari Station", approx:true, rating:4},
+  {n:"Gyukatsu Kyoto Katsugyu Fushimi Inari Taisha-mae", c:"wagyu", a:"fushimi", lat:34.9470, lng:135.7715, price:"¥1,000-2,999", addr:"京都府京都市伏見区深草稲荷御前町91", st:"Fushimi-Inari Station", approx:true, rating:4},
 
   // ===== KYOTO · UZUMASA =====
-  {n:"Butajiruya (米屋の豚汁 ぶたじるや)", c:"street", a:"uzumasa", lat:35.0160, lng:135.7050, price:"±¥500", addr:"京都市右京区 (Uzumasa area)", st:"Uzumasa / Koryuji", approx:true, rating:4, hours:"07:00-14:00 (setiap hari)"},
+  {n:"Butajiruya (米屋の豚汁 ぶたじるや)", c:"street", a:"uzumasa", lat:35.0160, lng:135.7050, price:"±¥500", addr:"Uzumasa area, Kyoto", st:"Uzumasa / Koryuji", approx:true, rating:4, hours:"07:00-14:00 daily", note:"Takeout only; order ahead online"},
 
   // ===== KYOTO · STATION =====
-  {n:"Halal Wagyu Ramen & Gyukatsu GYUMON Kyoto Station", c:"ramen", a:"kyostation", lat:34.9858, lng:135.7588, price:"¥3.000-4.999", addr:"京都府京都市下京区辰巳町746-1", st:"Kyoto Station (7 min walk)", approx:false, rating:4, hours:"12:00-22:00"},
+  {n:"Halal Wagyu Ramen & Gyukatsu GYUMON Kyoto Station", c:"ramen", a:"kyostation", lat:34.9858, lng:135.7588, price:"¥3,000-4,999", addr:"京都府京都市下京区辰巳町746-1", st:"Kyoto Station (7 min walk)", approx:false, rating:4, hours:"12:00-22:00"},
+  {n:"Gyukatsu Kyoto Katsugyu Kyoto Station Front", c:"wagyu", a:"kyostation", lat:34.9855, lng:135.7580, price:"¥1,000-2,999", addr:"京都府京都市下京区真苧屋町211", st:"Kyoto Station", approx:true, rating:4},
+  {n:"Gyukatsu Kyoto Katsugyu Kyoto Station Hachijo Exit Miyakomichi", c:"wagyu", a:"kyostation", lat:34.9845, lng:135.7590, price:"¥1,000-2,999", addr:"京都府京都市下京区東塩小路釜殿町31-1 近鉄名店街みやこみち", st:"Kyoto Station Hachijo Exit", approx:true, rating:4},
+  {n:"Gyukatsu Kyoto Katsugyu Kyoto Yodobashi", c:"wagyu", a:"kyostation", lat:34.9865, lng:135.7595, price:"¥1,000-2,999", addr:"京都府京都市下京区烏丸通七条下る東塩小路町590-2 京都ヨドバシ6F", st:"Kyoto Station", approx:true, rating:4},
+  {n:"Gyukatsu Kyoto Katsugyu Shijo Karasuma SUINA Muromachi", c:"wagyu", a:"kyostation", lat:35.0030, lng:135.7590, price:"¥1,000-2,999", addr:"京都府京都市下京区四条通室町東入函谷鉾町78 SUINA室町1F", st:"Karasuma Station", approx:true, rating:4},
 
   // ===== KYOTO · KAWARAMACHI =====
-  {n:"GYUMON Volcano Kyoto Kawaramachi", c:"wagyu", a:"kawaramachi", lat:35.0075, lng:135.7690, price:"¥3.000-4.999", addr:"京都府京都市下京区西木屋町通松原上ル三丁目市之町239-1", st:"Kyoto-Kawaramachi (3 min)", approx:false, rating:4, hours:"12:00-22:00"}
+  {n:"GYUMON Volcano Kyoto Kawaramachi", c:"wagyu", a:"kawaramachi", lat:35.0075, lng:135.7690, price:"¥3,000-4,999", addr:"京都府京都市下京区西木屋町通松原上ル三丁目市之町239-1", st:"Kyoto-Kawaramachi (3 min)", approx:false, rating:4, hours:"12:00-22:00"},
+  {n:"Udon Shiki Kyoto Udon (四代目 治兵衛 京都うどん)", c:"ramen", a:"kawaramachi", lat:35.0040, lng:135.7690, price:"¥1,000-1,999", addr:"京都府京都市下京区丸屋町415-23", st:"Kyoto-Kawaramachi (3 min)", approx:false, rating:4, hours:"11:00-15:00, 17:30-22:00; Closed Wednesday", note:"Cash only"},
+  {n:"Chao Chao Gyoza Shijo Kawaramachi", c:"street", a:"kawaramachi", lat:35.0035, lng:135.7695, price:"¥1,000-1,999", addr:"京都府京都市下京区河原町通四条下ル順風町312-1", st:"Kyoto-Kawaramachi (2 min)", approx:false, rating:5, hours:"Mon-Fri 16:00-23:00; Sat-Sun 14:00-23:00", note:"Accepts credit cards & e-money"},
+  {n:"Ramen Sen-no-Kaze Shijo Kawaramachi (麺屋 千ノ風)", c:"ramen", a:"kawaramachi", lat:35.0045, lng:135.7685, price:"¥1,000-1,999", addr:"京都府京都市中京区新京極通り四条上ル中之町580", st:"Kyoto-Kawaramachi", approx:false, rating:3, hours:"12:00-21:00; Closed Tue & Wed", note:"CASH ONLY – no cards/Alipay"},
+  {n:"Gyukatsu Kyoto Katsugyu Pontocho Main Store", c:"wagyu", a:"kawaramachi", lat:35.0040, lng:135.7705, price:"¥1,000-2,999", addr:"京都府京都市中京区材木町188", st:"Kyoto-Kawaramachi", approx:false, rating:4, hours:"11:00-22:30 (L.O. 22:00)"},
+  {n:"Gyukatsu Kyoto Katsugyu Pontocho Shijo Ohashi", c:"wagyu", a:"kawaramachi", lat:35.0042, lng:135.7710, price:"¥1,000-2,999", addr:"京都府京都市中京区柏屋町170 ぽんとテラス1階", st:"Kyoto-Kawaramachi", approx:true, rating:4, hours:"7:30-22:30 (L.O. 22:00)"},
+  {n:"Gyukatsu Kyoto Katsugyu Sanjo Kawaramachi", c:"wagyu", a:"kawaramachi", lat:35.0085, lng:135.7695, price:"¥1,000-2,999", addr:"京都府京都市中京区石橋町28 河原町三条KSビルB1F", st:"Sanjo-Kawaramachi", approx:true, rating:4},
+  {n:"Gyukatsu Kyoto Katsugyu Kawaramachi Takoyakushi", c:"wagyu", a:"kawaramachi", lat:35.0065, lng:135.7685, price:"¥1,000-2,999", addr:"京都府京都市中京区裏寺町594 OCTビル1F", st:"Kyoto-Kawaramachi", approx:true, rating:4},
+  {n:"Gyukatsu Kyoto Katsugyu Shijo Kawaramachi", c:"wagyu", a:"kawaramachi", lat:35.0038, lng:135.7690, price:"¥1,000-2,999", addr:"京都府京都市中京区米屋町391 河原町ニュートーキョービル B1", st:"Kyoto-Kawaramachi", approx:true, rating:4},
+  {n:"Gyukatsu Kyoto Katsugyu Teramachi Kyogoku", c:"wagyu", a:"central", lat:35.0075, lng:135.7670, price:"¥1,000-2,999", addr:"京都府京都市中京区新京極通蛸薬師下ル東側町529-2", st:"Kyoto-Kawaramachi", approx:true, rating:4},
+  {n:"Kura Sushi Kyoto Teramachi", c:"seafood", a:"central", lat:35.0050, lng:135.7675, price:"¥1,000-1,999 (¥150-230/plate)", addr:"京都府京都市中京区寺町通四条上ル東大文字町302 寺町MEGA POWERビル 2F", st:"Kyoto-Kawaramachi", approx:false, rating:4, hours:"11:00-23:00", note:"Accepts credit cards & QR payments"},
+  {n:"Gion Tanto", c:"izakaya", a:"gion", lat:35.0035, lng:135.7750, price:"¥1,000-1,999", addr:"京都府京都市東山区清本町372", st:"Gion-Shijo", approx:false, rating:4, hours:"Mon/Sat 12:00-14:30, 17:00-21:30; Tue/Wed/Fri/Sun 16:30-21:30; Closed Thursday", note:"Accepts credit cards & e-money"},
+  {n:"Gyukatsu Kyoto Katsugyu Gion Yasaka", c:"wagyu", a:"gion", lat:35.0035, lng:135.7785, price:"¥1,000-2,999", addr:"京都府京都市東山区清井町492-19", st:"Gion-Shijo", approx:true, rating:4, hours:"10:30-22:00 (L.O. 21:30)"},
+
+  // ===== KYOTO · ARASHIYAMA =====
+  {n:"Gyukatsu Kyoto Katsugyu Arashiyama", c:"wagyu", a:"arashiyama", lat:35.0150, lng:135.6750, price:"¥1,000-2,999", addr:"京都府京都市右京区嵯峨天龍寺瀬戸川町26", st:"Arashiyama", approx:true, rating:4},
+
+  // ===== KYOTO · CENTRAL (OTHER) =====
+  {n:"Menya Inoichi", c:"ramen", a:"central", lat:34.9950, lng:135.7590, price:"¥1,000-1,999", addr:"京都府京都市下京区恵美須之町542", st:"Kyoto-Kawaramachi / Karasuma", approx:false, rating:5, hours:"11:00-14:30, 17:30-21:00; Irregular holidays", note:"Michelin Bib Gourmand; accepts credit cards, cashless only"},
+  {n:"TOTARO", c:"dessert", a:"central", lat:34.9920, lng:135.7580, price:"¥1,000-1,999", addr:"京都府京都市下京区塗師屋町六条通間之町西入101-2", st:"Gojo Station", approx:false, rating:4, hours:"10:00-18:00 (L.O. 17:00)", note:"Accepts credit cards, e-money & QR code"},
+  {n:"Nishiki Market", c:"street", a:"central", lat:35.0055, lng:135.7665, price:"¥500-2,000", addr:"Nishikikoji-dori, Nakagyo-ku, Kyoto", st:"Kyoto-Kawaramachi / Karasuma", approx:false, rating:4, hours:"Varies by shop (~09:00-18:00)", note:"Food market – many small stalls, cash preferred"}
 ];
 
 let map, markers=[], activeCity="all", activeArea="all", activeCat="all";
@@ -248,10 +273,10 @@ function selectPlace(p, num, m){
   document.getElementById('dTitle').innerHTML=`<span class="num">${num}</span>${p.n}`;
   document.getElementById('dStars').textContent=starsStr(p.rating);
   document.getElementById('dMeta').textContent=`📍 ${AREAS[p.a].label} • 🚉 ${p.st} • 💴 ${p.price}`;
-  let desc=`${p.addr}${p.approx?' <b>(± perkiraan area)</b>':''}`;
+  let desc=`${p.addr}${p.approx?' <b>(± approximate area)</b>':''}`;
   if(p.hours) desc+=`<br><small>🕒 ${p.hours}</small>`;
   if(p.note) desc+=`<br><small>ℹ️ ${p.note}</small>`;
-  desc+=`<br><small>Kategori: ${CATS[p.c].label} • Rating: ${p.rating}/5</small>`;
+  desc+=`<br><small>Category: ${CATS[p.c].label} • Rating: ${p.rating}/5</small>`;
   document.getElementById('dDesc').innerHTML=desc;
 
   const q=encodeURIComponent(`${p.n} Japan`);
@@ -285,7 +310,7 @@ function render(){
     el.onclick=()=>selectPlace(p, num, markers.find(x=>x.num===num).m);
     listEl.appendChild(el);
   });
-  countEl.textContent=`Menampilkan ${shown} dari ${PLACES.length} tempat`;
+  countEl.textContent=`Showing ${shown} of ${PLACES.length} places`;
   detail.style.display='none';
 
   const vis=markers.filter(({p})=>matches(p)).map(({p})=>[p.lat,p.lng]);
