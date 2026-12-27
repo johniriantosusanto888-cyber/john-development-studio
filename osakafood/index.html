@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Osaka & Kyoto Food Map v11 — GPS Nearby</title>
+<title>Osaka & Kyoto Food Map v12 — Chain Restaurants + Budget</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--green:#1f5e4b;--ink:#2b2b2b;--shadow:0 6px 18px rgba(0,0,0,.10);--bg:#f6f1e7;}
@@ -63,8 +63,8 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
 
 <header>
   <div>
-    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v11</span></h1>
-    <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Payment info • GPS nearby</div>
+    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v12</span></h1>
+    <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Payment info • GPS nearby • Chain restaurants</div>
   </div>
 </header>
 
@@ -125,7 +125,8 @@ const CATS = {
   seafood: {label:"Seafood/Sushi/Tonkatsu", color:"#2980b9"},
   dessert: {label:"Dessert/Cafe", color:"#8e44ad"},
   izakaya: {label:"Okonomiyaki/Izakaya", color:"#7f8c8d"},
-  foodhall:{label:"Food Hall/Depachika", color:"#16a085"}
+  foodhall:{label:"Food Hall/Depachika", color:"#16a085"},
+  chain:   {label:"Chain Restaurant", color:"#8e44ad"}
 };
 
 const AREAS = {
@@ -136,6 +137,10 @@ const AREAS = {
   shinsekai:  {label:"Shinsekai", city:"osaka"},
   umeda:      {label:"Umeda", city:"osaka"},
   other:      {label:"Osaka Other", city:"osaka"},
+  toyonaka:   {label:"Toyonaka / Shonai", city:"osaka"},
+  higashiyodo:{label:"Higashiyodogawa", city:"osaka"},
+  naniwa:     {label:"Naniwa / Nipponbashi", city:"osaka"},
+  nishinari:  {label:"Nishinari / Tamade", city:"osaka"},
   fushimi:    {label:"Kyoto · Fushimi", city:"kyoto"},
   uzumasa:    {label:"Kyoto · Uzumasa", city:"kyoto"},
   kyostation: {label:"Kyoto · Station", city:"kyoto"},
@@ -161,6 +166,7 @@ const PLACES = [
   {n:"Nikuya Yakiniku", c:"wagyu", a:"dotonbori", lat:34.6692, lng:135.5030, price:"All you can eat 1,350 yen", addr:"Dotonbori area", st:"Namba Exit 14/17", approx:true, rating:3, pay:"Cash only"},
   {n:"Kushikatsu Namba", c:"street", a:"dotonbori", lat:34.6675, lng:135.5015, price:"±1,000 yen", addr:"Namba area", st:"Namba Exit 14/17", approx:true, rating:3, pay:"Cash / Credit card"},
   {n:"Street Food Tsutenkaku", c:"street", a:"dotonbori", lat:34.6525, lng:135.5063, price:"±500-1,500 yen", addr:"Tsutenkaku, Ebisuhigashi", st:"Dobutsuen-mae", approx:true, rating:3, pay:"Cash only"},
+  {n:"Kinryu Ramen Dotonbori", c:"ramen", a:"dotonbori", lat:34.6688, lng:135.5015, price:"Tonkotsu Ramen ¥900", addr:"1-7-26 Dotonbori, Chuo-ku", st:"Namba Exit 14 (5 min)", approx:false, rating:4, hours:"24 hours", pay:"Cash only", note:"Free toppings: kimchi, chives, garlic"},
 
   // ===== OSAKA · NAMBA =====
   {n:"551 Horai", c:"street", a:"namba", lat:34.6661, lng:135.5007, price:"±200-500 yen", addr:"3-6-3 Namba, Chuo-ku", st:"Namba Exit 11", approx:false, rating:4, pay:"Cash only (some branches accept IC)"},
@@ -207,6 +213,29 @@ const PLACES = [
   {n:"Okonomiyaki Dontaku", c:"izakaya", a:"other", lat:34.7037, lng:135.5020, price:"±1,000-1,500 yen", addr:"16-12 Doyama-cho, Kita-ku", st:"Umeda/Namba", approx:false, rating:4, pay:"Cash / Credit card"},
   {n:"Tempura Tendon Ebinoya", c:"seafood", a:"other", lat:34.7095, lng:135.5105, price:"1,500 yen", addr:"Kuroishi Bldg, 2-3-21 Tenjinbashi", st:"Tenjinbashisuji Rokuchome", approx:true, rating:3, pay:"Cash / Credit card"},
   {n:"Jajanan Shinsaibashi", c:"street", a:"other", lat:34.6725, lng:135.5015, price:"±500-1,500 yen", addr:"Shinsaibashi-suji area", st:"Shinsaibashi", approx:true, rating:3, pay:"Cash only"},
+
+  // ===== OSAKA · TOYONAKA / SHONAI =====
+  {n:"500 Yen Dokoro Number 1", c:"street", a:"toyonaka", lat:34.7535, lng:135.4755, price:"Lunch sets from ¥500 (small), ¥650 (medium), ¥800 (large); daily special ¥750", addr:"2-2-36 Saiwaimachi, Shonai, Toyonaka, Osaka 561-0833", st:"Shonai Station (Hankyu) 467m", approx:false, rating:4, hours:"11:00-14:30; Closed Sunday & holidays", note:"Cash only. Huge portions, cheap lunch. No reservations.", pay:"Cash only"},
+
+  // ===== OSAKA · HIGASHIYODOGAWA =====
+  {n:"Hōori (夜鳴生姜醤油ラーメン火折尊)", c:"ramen", a:"higashiyodo", lat:34.7510, lng:135.5350, price:"Stamina Ginger Soy Sauce Ramen ¥1,200", addr:"5-11-4 Toyoshin, Higashiyodogawa-ku, Osaka", st:"Kamishinjo Station (Hankyu) 542m", approx:false, rating:4, hours:"Fri & Sat 23:30-01:30 (L.O.); Closed Mon, Tue, Sun", note:"Late-night only. Cash & PayPay only. No cards.", pay:"Cash / PayPay"},
+
+  // ===== OSAKA · NANIWA / NIPPONBASHI =====
+  {n:"Tenkaippin Namba WINS-mae", c:"ramen", a:"naniwa", lat:34.6655, lng:135.4995, price:"Kotteri Ramen ¥920", addr:"2-8-99 Nambanaka, Naniwa-ku, Osaka", st:"Namba Station West Exit (1 min)", approx:false, rating:4, hours:"Mon/Wed/Thu/Sun 11:00-21:00; Fri/Sat 11:00-22:00; Closed Tuesday", note:"Accepts credit cards, e-money, QR", pay:"Cash / Credit card / E-money / QR"},
+  {n:"RAMEN .R Namba", c:"ramen", a:"naniwa", lat:34.6565, lng:135.5015, price:"Jiro-style Mazesoba ¥1,250", addr:"5-17-18 Nipponbashi, Naniwa-ku, Osaka", st:"Ebisucho Station (4 min) / Namba (7 min)", approx:false, rating:4, hours:"11:00-04:00 (Tue 00:00-04:00; Fri 11:00-00:00; Mon/Sat/Sun 24h)", note:"Cash only. No cards/IC/QR.", pay:"Cash only"},
+
+  // ===== OSAKA · NISHINARI / TAMADE =====
+  {n:"Hama Sushi Tamade Ekimae", c:"seafood", a:"nishinari", lat:34.6255, lng:135.4955, price:"Tuna ¥120, Salmon ¥100", addr:"2-7-14 Tamade Nishi, Nishinari-ku, Osaka", st:"Tamade Station Exit 5 (1 min)", approx:false, rating:4, hours:"05:00-03:00 daily", note:"Accepts credit cards, e-money, QR", pay:"Cash / Credit card / E-money / QR"},
+
+  // ===== OSAKA · CHAIN RESTAURANTS =====
+  {n:"Olive Hill (Pasta)", c:"chain", a:"other", lat:34.6700, lng:135.5000, price:"Pasta ¥1,000-1,500", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Family restaurant chain. Check nearest branch.", pay:"Cash / Credit card"},
+  {n:"Hidakaya (Ramen)", c:"chain", a:"other", lat:34.6705, lng:135.5005, price:"Ramen ¥600-1,000", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Chinese-style chain. Check nearest branch.", pay:"Cash / Credit card"},
+  {n:"Nakau (Oyakodon)", c:"chain", a:"other", lat:34.6710, lng:135.5010, price:"Oyakodon ¥500-800", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Fast-food chain. Check nearest branch.", pay:"Cash / Credit card / IC"},
+  {n:"Tenya (Tempura)", c:"chain", a:"other", lat:34.6715, lng:135.5015, price:"Tempura ¥500-1,000", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Tendon chain. Check nearest branch.", pay:"Cash / Credit card / IC"},
+  {n:"Sukiya (Gyudon)", c:"chain", a:"other", lat:34.6720, lng:135.5020, price:"Gyudon ¥400-800", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Beef bowl chain. Check nearest branch.", pay:"Cash / Credit card / IC"},
+  {n:"Matsuya (Gyudon)", c:"chain", a:"other", lat:34.6725, lng:135.5025, price:"Gyudon ¥400-800", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Beef bowl chain. Check nearest branch.", pay:"Cash / Credit card / IC"},
+  {n:"Yoshinoya (Gyudon)", c:"chain", a:"other", lat:34.6730, lng:135.5030, price:"Gyudon ¥400-800", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Beef bowl chain. Check nearest branch.", pay:"Cash / Credit card / IC"},
+  {n:"Fuji Soba (Soba)", c:"chain", a:"other", lat:34.6735, lng:135.5035, price:"Soba ¥400-700", addr:"Various locations across Osaka", st:"Varies by branch", approx:true, rating:3, note:"Standing soba chain. Check nearest branch.", pay:"Cash / IC"},
 
   // ===== KYOTO · FUSHIMI =====
   {n:"Miyako Bettei Torishizuku", c:"ramen", a:"fushimi", lat:34.9483, lng:135.7673, price:"¥1,000-1,999", addr:"京都府京都市伏見区深草開土町1 ConCon伏見稲荷B棟", st:"Keihan Fushimi Inari (4 min)", approx:false, rating:4, hours:"08:00-10:30, 11:00-18:00; Closed Monday", note:"Cash only", pay:"Cash only"},
@@ -347,7 +376,6 @@ function render(){
     if(matches(p)) m.addTo(map); else m.remove();
   });
 
-  // Build list with optional distance sorting
   let visible=[];
   markers.forEach(({p,num})=>{
     if(!matches(p)) return;
@@ -377,7 +405,6 @@ function render(){
   countEl.textContent=`Showing ${visible.length} of ${PLACES.length} places${userLat!==null?' · sorted by distance from you':''}`;
   detail.style.display='none';
 
-  // Fit bounds
   if(visible.length){
     if(userLat!==null && visible.length>1){
       const pts=[[userLat,userLng]];
