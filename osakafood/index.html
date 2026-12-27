@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Osaka Food Map v4 — Shinsekai + Rating Bintang</title>
+<title>Osaka & Kyoto Food Map v5 — Shinsekai + Rating + Kyoto</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--green:#1f5e4b;--ink:#2b2b2b;--shadow:0 6px 18px rgba(0,0,0,.10);--bg:#f6f1e7;}
@@ -17,7 +17,7 @@ h1{font-size:20px;margin:0;}
 .filter-label{font-size:11.5px;font-weight:800;color:var(--green);min-width:78px;}
 .chip{border:2px solid #d9cfbc;background:#fff;color:#4a4238;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;}
 .chip.active{background:var(--green);color:#fff;border-color:var(--green);}
-.layout{display:grid;grid-template-columns:350px 1fr;gap:12px;padding:8px 16px 14px;height:calc(100vh - 150px);min-height:560px;}
+.layout{display:grid;grid-template-columns:350px 1fr;gap:12px;padding:8px 16px 14px;height:calc(100vh - 190px);min-height:560px;}
 #map{height:100%;border-radius:16px;box-shadow:var(--shadow);border:1px solid #e5dccb;}
 .side{display:flex;flex-direction:column;gap:10px;overflow:hidden;}
 .list{overflow:auto;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:8px;flex:1;}
@@ -49,12 +49,16 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
 
 <header>
   <div>
-    <h1>OSAKA FOOD MAP <span style="font-size:12px;color:#6b6358">v4 · Shinsekai + Rating</span></h1>
-    <div class="sub">Filter Daerah + Kategori • Peta OpenStreetMap asli • ⭐ rating rekomendasi • Klik pin untuk detail</div>
+    <h1>OSAKA & KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v5</span></h1>
+    <div class="sub">Filter Kota + Daerah + Kategori • Peta OpenStreetMap asli • ⭐ rating • Klik pin untuk detail</div>
   </div>
 </header>
 
 <div class="filter-wrap">
+  <div class="filter-row">
+    <span class="filter-label">🏙️ Kota:</span>
+    <div id="cityFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  </div>
   <div class="filter-row">
     <span class="filter-label">📍 Daerah:</span>
     <div id="areaFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
@@ -87,11 +91,17 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+const CITIES = {
+  all:   {label:"Semua Kota"},
+  osaka: {label:"Osaka"},
+  kyoto: {label:"Kyoto"}
+};
+
 const CATS = {
   all:     {label:"Semua Kategori", color:"#1f5e4b"},
   wagyu:   {label:"Wagyu/Yakiniku", color:"#d35400"},
   ramen:   {label:"Ramen", color:"#c0392b"},
-  street:  {label:"Takoyaki/Kushikatsu/Street", color:"#e67e22"},
+  street:  {label:"Takoyaki/Kushikatsu/Onigiri", color:"#e67e22"},
   seafood: {label:"Seafood/Sushi/Tonkatsu", color:"#2980b9"},
   dessert: {label:"Dessert/Cafe", color:"#8e44ad"},
   izakaya: {label:"Okonomiyaki/Izakaya", color:"#7f8c8d"},
@@ -99,18 +109,21 @@ const CATS = {
 };
 
 const AREAS = {
-  all:       {label:"Semua Daerah"},
-  dotonbori: {label:"Dotonbori"},
-  namba:     {label:"Namba"},
-  kuromon:   {label:"Kuromon"},
-  shinsekai: {label:"Shinsekai"},
-  umeda:     {label:"Umeda"},
-  other:     {label:"Area Lain"}
+  all:       {label:"Semua Daerah", city:"all"},
+  dotonbori: {label:"Dotonbori", city:"osaka"},
+  namba:     {label:"Namba", city:"osaka"},
+  kuromon:   {label:"Kuromon", city:"osaka"},
+  shinsekai: {label:"Shinsekai", city:"osaka"},
+  umeda:     {label:"Umeda", city:"osaka"},
+  other:     {label:"Osaka Area Lain", city:"osaka"},
+  fushimi:   {label:"Kyoto · Fushimi", city:"kyoto"},
+  uzumasa:   {label:"Kyoto · Uzumasa", city:"kyoto"},
+  kyostation:{label:"Kyoto · Station", city:"kyoto"},
+  kawaramachi:{label:"Kyoto · Kawaramachi", city:"kyoto"}
 };
 
-// rating: 1-5
 const PLACES = [
-  // ===== DOTONBORI =====
+  // ===== OSAKA · DOTONBORI =====
   {n:"Gvu-Kaku Dotonbori Ebisubashi", c:"wagyu", a:"dotonbori", lat:34.6686, lng:135.5013, price:"All you can eat 3490 yen", addr:"ふるさとビル, 1-6-10 Dotonbori, Chuo Ward", st:"Namba Exit 14/17", approx:false, rating:4},
   {n:"Odoridako Takoyaki", c:"street", a:"dotonbori", lat:34.6689, lng:135.5019, price:"800 yen", addr:"1-7-24 Dotonbori, Chuo Ward", st:"Namba Exit 14 (5 min)", approx:false, rating:4},
   {n:"Osaka Osho Gyoza", c:"street", a:"dotonbori", lat:34.6683, lng:135.5011, price:"±200 yen", addr:"1-6-13 Dotonbori, Chuo-ku", st:"Namba Exit 14/17", approx:false, rating:3},
@@ -126,7 +139,7 @@ const PLACES = [
   {n:"Kushikatsu Namba", c:"street", a:"dotonbori", lat:34.6675, lng:135.5015, price:"±1000 yen", addr:"Namba area", st:"Namba Exit 14/17", approx:true, rating:3},
   {n:"Street Food Tsutenkaku", c:"street", a:"dotonbori", lat:34.6525, lng:135.5063, price:"±500-1500 yen", addr:"Tsutenkaku, Ebisuhigashi", st:"Dobutsuen-mae", approx:true, rating:3},
 
-  // ===== NAMBA =====
+  // ===== OSAKA · NAMBA =====
   {n:"551 Horai", c:"street", a:"namba", lat:34.6661, lng:135.5007, price:"±200-500 yen", addr:"3-6-3 Namba, Chuo-ku", st:"Namba Exit 11", approx:false, rating:4},
   {n:"Yakiniku no Watami Namba", c:"wagyu", a:"namba", lat:34.6656, lng:135.5008, price:"Lunch 1000 / Dinner 3000 / AYCE 5480 yen", addr:"Namba Nagaka Bldg 3F, 12-30 Namba Sennichimae", st:"Nankai Namba 1 min / Namba 2 min", approx:false, rating:4},
   {n:"Fukutaro Okonomiyaki", c:"izakaya", a:"namba", lat:34.6676, lng:135.5027, price:"1080-1580 yen", addr:"2-3-17 Sennichimae, Chuo-ku", st:"Namba Exit 14/17", approx:false, rating:5},
@@ -134,12 +147,12 @@ const PLACES = [
   {n:"Namba BBQ Yakiniku Wagyu", c:"wagyu", a:"namba", lat:34.6660, lng:135.5018, price:"±3000 yen", addr:"Namba area", st:"Namba Exit 14/17", approx:true, rating:3},
   {n:"Hareruya Chicken", c:"izakaya", a:"namba", lat:34.6820, lng:135.5100, price:"±1500 yen", addr:"Awajimachi, Chuo-ku (file) / kemungkinan Hareluya Honmachi 1-9-16", st:"Kitahama/Sakaisuji-Hommachi (7-8 min)", approx:true, rating:3},
 
-  // ===== KUROMON =====
+  // ===== OSAKA · KUROMON =====
   {n:"Onigiri Gorichan", c:"street", a:"kuromon", lat:34.6653, lng:135.5060, price:"±300-600 yen", addr:"1-20-9 Nipponbashi (Kuromon Market)", st:"Kintetsu Nippombashi (161m)", approx:false, rating:4},
   {n:"Onigiri Kuromon Market", c:"street", a:"kuromon", lat:34.6652, lng:135.5062, price:"±300-600 yen", addr:"Kuromon Market area", st:"Nippombashi", approx:true, rating:3},
   {n:"Kizu Market", c:"seafood", a:"kuromon", lat:34.6548, lng:135.5007, price:"±1000-3000 yen", addr:"2-2-8 Shikitsuhigashi, Naniwa Ward", st:"Nippombashi/Kintetsu", approx:false, rating:4},
 
-  // ===== SHINSEKAI =====
+  // ===== OSAKA · SHINSEKAI =====
   {n:"Gifuya Honke (ぎふや本家)", c:"street", a:"shinsekai", lat:34.6495, lng:135.5045, price:"±1.000-2.000 yen", addr:"2-3-9 Ebisuhigashi, Naniwa-ku", st:"Dobutsuen-mae Exit 3 (319m)", approx:false, rating:5},
   {n:"Fujiyama Kushikatsu Doteyaki (ふじやま)", c:"street", a:"shinsekai", lat:34.6492, lng:135.5050, price:"±1.000-2.000 yen", addr:"Ebisuhigashi, Naniwa-ku", st:"Dobutsuen-mae (238m)", approx:false, rating:4},
   {n:"Shinsekai Oyaji no Kushiya (おやじの串や)", c:"street", a:"shinsekai", lat:34.6498, lng:135.5048, price:"Kushikatsu 110 yen/tusuk", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (329m)", approx:false, rating:5},
@@ -156,24 +169,36 @@ const PLACES = [
   {n:"Jumbo Fishing Boat Tsurikichi (つり吉)", c:"seafood", a:"shinsekai", lat:34.6500, lng:135.5055, price:"±2.000-4.000 yen", addr:"Shinsekai, Naniwa-ku", st:"Dobutsuen-mae (379m)", approx:false, rating:4},
   {n:"Usagiya Okonomiyaki (うさぎや)", c:"izakaya", a:"shinsekai", lat:34.6502, lng:135.5058, price:"±1.000-2.000 yen", addr:"Ebisuhigashi, Naniwa-ku", st:"Ebisucho (216m)", approx:false, rating:4},
 
-  // ===== UMEDA =====
+  // ===== OSAKA · UMEDA =====
   {n:"Komugi no Megami Ramen", c:"ramen", a:"umeda", lat:34.7022, lng:135.4950, price:"1000-2000 yen", addr:"KITTE Osaka 4F, 3-2-2 Umeda", st:"JR Osaka Station West Exit (terhubung langsung)", approx:false, rating:4},
   {n:"Hanshin Snack Park", c:"foodhall", a:"umeda", lat:34.7026, lng:135.4955, price:"Ramen 590-640 yen", addr:"Hanshin Dept Store B1, Umeda", st:"Hanshin Osaka Station", approx:false, rating:4},
   {n:"Riku Cafe Fika", c:"dessert", a:"umeda", lat:34.7050, lng:135.4940, price:"±1000 yen", addr:"Grand Front Osaka South B1F, 4-20 Ofukacho", st:"JR Osaka Station", approx:false, rating:4},
   {n:"Koushi Steak", c:"wagyu", a:"umeda", lat:34.6975, lng:135.4945, price:"1800 yen", addr:"Dojima Chida Bldg 1F, 1-5-37 Dojima, Kita-ku", st:"JR Kitashinchi (5 min)", approx:false, rating:4},
   {n:"Osaka Fukushima Tachinomi", c:"izakaya", a:"umeda", lat:34.6954, lng:135.4860, price:"±1000-3000 yen", addr:"Fukushima area", st:"Fukushima Station (1 stop dari Osaka)", approx:true, rating:3},
 
-  // ===== OTHER =====
+  // ===== OSAKA · OTHER =====
   {n:"Yoshitake Amakusa Wagyu", c:"wagyu", a:"other", lat:34.6827, lng:135.5030, price:"Lunch set 2200 yen", addr:"Sanko Bldg Senba, 1-3-9 Minamihonmachi, Chuo-ku", st:"Sakaisuji-Hommachi Exit 1 (1 min)", approx:false, rating:4},
   {n:"Nikuya Fukumatsu Tsutenkaku", c:"wagyu", a:"other", lat:34.6526, lng:135.5065, price:"1000-1600 yen", addr:"3-2-17 Ebisuhigashi, Naniwa-ku", st:"Dobutsuen-mae/Zoo-mae (1 min)", approx:false, rating:4},
   {n:"Gyoza Club Rocklee", c:"street", a:"other", lat:34.7045, lng:135.5115, price:"900 yen all you can eat", addr:"Ciel Bleu Tenma 2F, 5-5-28 Tenjinbashi, Kita-ku (Tachinomi Club Rocklee)", st:"JR Tenma / Tenjinbashisuji Rokuchome (3 min)", approx:false, rating:4},
   {n:"512 Cafe & Bar Pancake", c:"dessert", a:"other", lat:34.6727, lng:135.4994, price:"Egg benedict 1750 / Matcha 2000 yen", addr:"Big Step South 1F/B1F, 2-9-28 Nishishinsaibashi", st:"Namba Exit 14/17", approx:false, rating:4},
   {n:"Okonomiyaki Dontaku", c:"izakaya", a:"other", lat:34.7037, lng:135.5020, price:"±1000-1500 yen", addr:"16-12 Doyama-cho, Kita-ku", st:"Umeda/Namba", approx:false, rating:4},
   {n:"Tempura Tendon Ebinoya", c:"seafood", a:"other", lat:34.7095, lng:135.5105, price:"1500 yen", addr:"Kuroishi Bldg, 2-3-21 Tenjinbashi (atau Ebinoya Tenroku 6-6-19)", st:"Tenjinbashisuji Rokuchome", approx:true, rating:3},
-  {n:"Jajanan Shinsaibashi", c:"street", a:"other", lat:34.6725, lng:135.5015, price:"±500-1500 yen", addr:"Shinsaibashi-suji area", st:"Shinsaibashi", approx:true, rating:3}
+  {n:"Jajanan Shinsaibashi", c:"street", a:"other", lat:34.6725, lng:135.5015, price:"±500-1500 yen", addr:"Shinsaibashi-suji area", st:"Shinsaibashi", approx:true, rating:3},
+
+  // ===== KYOTO · FUSHIMI =====
+  {n:"Miyako Bettei Torishizuku (鶏しずく)", c:"ramen", a:"fushimi", lat:34.9483, lng:135.7673, price:"1400-1600 yen", addr:"ConCon Fushimi Inari Building B1, Fukakusa Kaidocho, Fushimi-ku, Kyoto", st:"Keihan Fushimi-Inari / JR Inari", approx:false, rating:4},
+
+  // ===== KYOTO · UZUMASA =====
+  {n:"Butajiruya (豚汁屋)", c:"street", a:"uzumasa", lat:35.0160, lng:135.7050, price:"Butajiru from ¥313, onigiri from ¥162, set ±¥970", addr:"Uzumasa area, Kyoto (juga cabang Senbon-Nakadachiuri)", st:"Uzumasa / Koryuji", approx:true, rating:4},
+
+  // ===== KYOTO · STATION =====
+  {n:"Halal Wagyu Ramen & Gyukatsu GYUMON Kyoto Station", c:"ramen", a:"kyostation", lat:34.9858, lng:135.7588, price:"±1500-2500 yen", addr:"±7 menit dari Stasiun Kyoto", st:"Kyoto Station (7 min walk)", approx:true, rating:4},
+
+  // ===== KYOTO · KAWARAMACHI =====
+  {n:"GYUMON Volcano Kyoto Kawaramachi", c:"wagyu", a:"kawaramachi", lat:35.0075, lng:135.7690, price:"±1500-3000 yen", addr:"3 menit dari Stasiun Kawaramachi", st:"Kyoto-Kawaramachi (3 min)", approx:true, rating:4}
 ];
 
-let map, markers=[], activeArea="all", activeCat="all";
+let map, markers=[], activeCity="all", activeArea="all", activeCat="all";
 const listEl=document.getElementById('list');
 const detail=document.getElementById('detail');
 const countEl=document.getElementById('count');
@@ -181,7 +206,7 @@ const countEl=document.getElementById('count');
 function starsStr(n){return "⭐".repeat(n);}
 
 function initMap(){
-  map=L.map('map').setView([34.665,135.502], 13);
+  map=L.map('map').setView([34.67,135.51], 12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
     maxZoom:19, attribution:'© OpenStreetMap contributors'
   }).addTo(map);
@@ -221,13 +246,16 @@ function selectPlace(p, num, m){
   document.getElementById('dMeta').textContent=`📍 ${AREAS[p.a].label} • 🚉 ${p.st} • 💴 ${p.price}`;
   document.getElementById('dDesc').innerHTML=`${p.addr}${p.approx?' <b>(± perkiraan area)</b>':''}<br><small>Kategori: ${CATS[p.c].label} • Rating: ${p.rating}/5</small>`;
 
-  const q=encodeURIComponent(`${p.n} Osaka Japan`);
+  const q=encodeURIComponent(`${p.n} Japan`);
   document.getElementById('dMap').href=`https://www.google.com/maps/search/?api=1&query=${q}`;
   document.getElementById('dRoute').href=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 }
 
 function matches(p){
-  return (activeArea==='all'||p.a===activeArea) && (activeCat==='all'||p.c===activeCat);
+  const areaCity=AREAS[p.a].city;
+  return (activeCity==='all'||areaCity===activeCity)
+      && (activeArea==='all'||p.a===activeArea)
+      && (activeCat==='all'||p.c===activeCat);
 }
 
 function render(){
@@ -251,14 +279,21 @@ function render(){
   });
   countEl.textContent=`Menampilkan ${shown} dari ${PLACES.length} tempat`;
   detail.style.display='none';
+
+  // auto-fit map kalau ada marker
+  const vis=markers.filter(({p})=>matches(p)).map(({p})=>[p.lat,p.lng]);
+  if(vis.length) map.fitBounds(vis,{padding:[40,40],maxZoom:15});
 }
 
-function initFilters(){
+function rebuildAreaChips(){
   const af=document.getElementById('areaFilters');
+  af.innerHTML='';
   Object.keys(AREAS).forEach(k=>{
+    const a=AREAS[k];
+    if(activeCity!=='all' && a.city!=='all' && a.city!==activeCity) return;
     const b=document.createElement('button');
-    b.className='chip'+(k==='all'?' active':'');
-    b.textContent=AREAS[k].label;
+    b.className='chip'+(k===activeArea?' active':'');
+    b.textContent=a.label;
     b.onclick=()=>{
       activeArea=k;
       af.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
@@ -267,18 +302,39 @@ function initFilters(){
     };
     af.appendChild(b);
   });
-  const cf=document.getElementById('catFilters');
+}
+
+function initFilters(){
+  const cfCity=document.getElementById('cityFilters');
+  Object.keys(CITIES).forEach(k=>{
+    const b=document.createElement('button');
+    b.className='chip'+(k==='all'?' active':'');
+    b.textContent=CITIES[k].label;
+    b.onclick=()=>{
+      activeCity=k;
+      activeArea='all';
+      cfCity.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      rebuildAreaChips();
+      render();
+    };
+    cfCity.appendChild(b);
+  });
+
+  rebuildAreaChips();
+
+  const cfCat=document.getElementById('catFilters');
   Object.keys(CATS).forEach(k=>{
     const b=document.createElement('button');
     b.className='chip'+(k==='all'?' active':'');
     b.textContent=CATS[k].label;
     b.onclick=()=>{
       activeCat=k;
-      cf.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      cfCat.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
       b.classList.add('active');
       render();
     };
-    cf.appendChild(b);
+    cfCat.appendChild(b);
   });
 }
 
