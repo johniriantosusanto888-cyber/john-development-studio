@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osaka Food Map — Data Lengkap</title>
+<style>
+:root{--bg:#f6f1e7;--road:#eadfce;--green:#1f5e4b;--ink:#2b2b2b;--shadow:0 6px 18px rgba(0,0,0,.08);}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px;}
+header{max-width:1200px;margin:0 auto 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+h1{font-size:22px;margin:0;}
+.sub{font-size:13px;color:#6b6358;}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;}
+.tab{border:none;cursor:pointer;padding:8px 14px;border-radius:999px;background:#fff;color:var(--green);font-weight:700;font-size:13px;box-shadow:var(--shadow);border:2px solid transparent;}
+.tab.active{background:var(--green);color:#fff;}
+.legend{max-width:1200px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#5b5248;}
+.legend span{display:flex;align-items:center;gap:6px;}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;}
+.map-wrap{max-width:1200px;margin:0 auto;position:relative;background:var(--bg);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;border:1px solid #e5dccb;}
+.map{position:relative;width:100%;height:900px;background:linear-gradient(90deg,transparent 49.6%,var(--road) 49.6% 50.4%,transparent 50.4%),linear-gradient(0deg,transparent 49.6%,var(--road) 49.6% 50.4%,transparent 50.4%),var(--bg);background-size:140px 140px,140px 140px,auto;}
+.river{position:absolute;left:0;right:0;top:110px;height:26px;background:#9fd3e6;opacity:.85;}
+.river-label{position:absolute;right:18px;top:112px;font-size:12px;font-weight:700;color:#2d6b82;background:rgba(255,255,255,.7);padding:2px 6px;border-radius:6px;}
+.street-v{position:absolute;top:0;bottom:0;width:18px;background:var(--road);}
+.street-h{position:absolute;left:0;right:0;height:18px;background:var(--road);}
+.street-label{position:absolute;font-size:11px;font-weight:700;color:#fff;background:var(--green);padding:3px 8px;border-radius:8px;white-space:nowrap;}
+.station{position:absolute;font-size:11px;font-weight:800;color:#fff;background:var(--green);padding:4px 10px;border-radius:10px;white-space:nowrap;box-shadow:var(--shadow);}
+.card{position:absolute;width:150px;background:#fff;border-radius:12px;padding:8px 9px;box-shadow:var(--shadow);cursor:pointer;border-left:5px solid var(--green);transition:transform .15s ease;font-size:11.5px;line-height:1.25;}
+.card:hover{transform:translateY(-3px) scale(1.03);z-index:20;}
+.card strong{display:block;font-size:12.5px;margin-bottom:2px;}
+.card small{color:#7a7064;font-size:10px;display:block;}
+.card .exit{color:var(--green);font-weight:700;font-size:10px;margin-top:3px;display:block;}
+.card.ramen{border-left-color:#c0392b;}
+.card.street{border-left-color:#e67e22;}
+.card.seafood{border-left-color:#2980b9;}
+.card.dessert{border-left-color:#e84393;}
+.card.cafe{border-left-color:#8e44ad;}
+.card.depachika{border-left-color:#16a085;}
+.card.izakaya{border-left-color:#7f8c8d;}
+.card.yakiniku{border-left-color:#d35400;}
+.detail{max-width:1200px;margin:14px auto 0;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);font-size:13px;display:none;}
+.detail h3{margin:0 0 6px;font-size:15px;color:var(--green);}
+.detail p{margin:0 0 6px;color:#5b5248;line-height:1.5;}
+.detail .info{font-size:12px;color:#1f5e4b;font-weight:600;}
+footer{max-width:1200px;margin:14px auto 0;font-size:11.5px;color:#7a7064;text-align:center;}
+@media(max-width:800px){.map{height:1200px;background-size:100px 100px,100px 100px,auto;}.card{width:130px;font-size:11px;}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>OSAKA FOOD MAP</h1><div class="sub">Data lengkap dari file Anda — klik kartu untuk detail + stasiun/exit</div></div>
+<div class="tabs" id="tabs">
+<button class="tab active" data-area="dotonbori">Dotonbori</button>
+<button class="tab" data-area="namba">Namba</button>
+<button class="tab" data-area="kuromon">Kuromon</button>
+<button class="tab" data-area="umeda">Umeda</button>
+<button class="tab" data-area="other">Area Lain</button>
+</div>
+</header>
+<div class="legend">
+<span><i class="dot" style="background:#c0392b"></i>Ramen</span>
+<span><i class="dot" style="background:#e67e22"></i>Street Food</span>
+<span><i class="dot" style="background:#2980b9"></i>Seafood</span>
+<span><i class="dot" style="background:#e84393"></i>Dessert</span>
+<span><i class="dot" style="background:#8e44ad"></i>Cafe</span>
+<span><i class="dot" style="background:#16a085"></i>Food Hall</span>
+<span><i class="dot" style="background:#7f8c8d"></i>Izakaya/Okonomiyaki</span>
+<span><i class="dot" style="background:#d35400"></i>Yakiniku/Wagyu</span>
+</div>
+<div class="map-wrap">
+<div class="map" id="map">
+<div class="river"></div>
+<div class="river-label">Dotonbori River</div>
+<div class="street-v" style="left:38%"></div>
+<div class="street-v" style="left:68%"></div>
+<div class="street-h" style="top:38%"></div>
+<div class="street-h" style="top:68%"></div>
+<div class="street-label" style="left:39%;top:20px">Midosuji</div>
+<div class="street-label" style="left:69%;top:20px">Sakaisuji</div>
+<div class="street-label" style="left:20px;top:39%">Sennichimae-dori</div>
+<div class="street-label" style="left:20px;top:69%">Nansan-dori</div>
+<div class="station" style="left:10px;top:240px">Namba Sta.</div>
+<div class="station" style="left:70%;top:240px">Nippombashi Sta.</div>
+<div class="station" style="left:52%;top:40%">Ebisubashi</div>
+<div class="station" style="left:8%;top:72%">Nankai Namba</div>
+</div>
+</div>
+<div class="detail" id="detail"><h3 id="dTitle"></h3><p id="dDesc"></p><div class="info" id="dInfo"></div></div>
+<footer>* Peta panduan garis besar. Cek Google Maps untuk lokasi persis & jam buka.</footer>
+<script>
+const DATA = {
+dotonbori: [
+{name:"Gvu-Kaku Dotonbori Ebisubashi",desc:"All you can eat 3490 yen. Alamat: 1-chome-6-10 Dotonbori, Chuo Ward.",x:"42%",y:"22%",cls:"yakiniku",exit:"Namba Exit 14/17"},
+{name:"Odoridako Takoyaki",desc:"Takoyaki 800 yen. Alamat: 1-7-24 Dotonbori.",x:"48%",y:"28%",cls:"street",exit:"Namba Exit 14 (5 min)"},
+{name:"Osaka Osho Gyoza",desc:"Gyoza 200 yen di 1F standing bar. Alamat: 1-6-13 Dotonbori.",x:"40%",y:"18%",cls:"street",exit:"Namba Exit 14/17"},
+{name:"Nikuya Wagyu Box Set",desc:"1800 yen. Alamat: Ribera Nishishinsaibashi 1F, 2-6-9 Nishishinsaibashi.",x:"52%",y:"34%",cls:"yakiniku",exit:"Namba Exit 14/17"},
+{name:"Yakiniku Matsumoto",desc:"Wagyu sukiyaki. Alamat: 1-3-11 Namba.",x:"44%",y:"26%",cls:"yakiniku",exit:"Namba Exit 14/17"},
+{name:"Dearbros Omelette",desc:"Omurice 2460 yen. Alamat: Morigaki Bldg 1F, 1-8-16 Sennichimae.",x:"46%",y:"42%",cls:"izakaya",exit:"Namba Exit 14/17"},
+{name:"Oosaka Tonkatsu Dotonbori",desc:"Tonkatsu 2500 yen/450gr. Alamat: 1-1-10 Sennichimae.",x:"50%",y:"46%",cls:"izakaya",exit:"Namba Exit 14/17"},
+{name:"Chiyomatsu Tonkatsu",desc:"2400 yen. Alamat: 1-1-10 Sennichimae.",x:"54%",y:"46%",cls:"izakaya",exit:"Namba Exit 14/17"},
+{name:"Kobe Beef Wanomiya",desc:"Kobe beef teppanyaki. Alamat: 1-5-2 Dotonbori.",x:"38%",y:"24%",cls:"yakiniku",exit:"Namba Exit 14 (3 min)"},
+{name:"Rikuro Cheesecake",desc:"Cheesecake legendaris. Alamat: 3-2-28 Namba, Ebisubashi-suji.",x:"36%",y:"30%",cls:"dessert",exit:"Namba Exit 11 (2 min)"},
+{name:"Yakitori Dotonbori",desc:"Yakitori 90 yen.",x:"56%",y:"30%",cls:"izakaya",exit:"Namba Exit 14/17"},
+{name:"All You Can Eat 1000 yen",desc:"All you can eat 1000 yen (dari file).",x:"60%",y:"26%",cls:"izakaya",exit:"Namba Exit 14/17"},
+{name:"Kushikatsu Namba",desc:"Sate goreng kushikatsu.",x:"58%",y:"36%",cls:"street",exit:"Namba Exit 14/17"},
+{name:"Street Food Tsutenkaku",desc:"Street food Osaka di Tsutenkaku.",x:"62%",y:"40%",cls:"street",exit:"Dobutsuen-mae"},
+{name:"Takoyaki Street Food",desc:"Street food takoyaki.",x:"64%",y:"44%",cls:"street",exit:"Namba Exit 14/17"}
+],
+namba: [
+{name:"551 Horai",desc:"Butaman/steamed bun. Dekat Namba Station.",x:"14%",y:"30%",cls:"street",exit:"Namba Exit 11"},
+{name:"Yakiniku no Watami Namba",desc:"Lunch 1000 yen, dinner 3000 yen, all you can eat 5480 yen. Alamat: Namba Nagaka Bldg 3F, 12-30 Namba Sennichimae.",x:"18%",y:"38%",cls:"yakiniku",exit:"Nankai Namba 1 min / Namba 2 min"},
+{name:"Fukutaro Okonomiyaki",desc:"Okonomiyaki 1080-1580 yen. Alamat: 2-3-17 Sennichimae.",x:"22%",y:"44%",cls:"izakaya",exit:"Namba Exit 14/17"},
+{name:"Shinpachi Shokudo Ikan",desc:"Ikan/grilled seafood 1000 yen. Alamat: 1-5-15 Nipponbashi.",x:"26%",y:"50%",cls:"seafood",exit:"Nippombashi"},
+{name:"Namba BBQ Yakiniku Wagyu",desc:"Yakiniku wagyu Namba.",x:"20%",y:"34%",cls:"yakiniku",exit:"Namba Exit 14/17"},
+{name:"Hareruya Chicken",desc:"Chicken Namba Hareruya. Alamat: 1-4-14 Awajimachi, Chuo-ku (Kitahama area).",x:"12%",y:"22%",cls:"izakaya",exit:"Kitahama/Sakaisuji-Hommachi (7-8 min)"}
+],
+kuromon: [
+{name:"Onigiri Gorichan",desc:"Onigiri Kuromon Market. Alamat: 1-20-9 Nipponbashi.",x:"82%",y:"58%",cls:"street",exit:"Kintetsu Nippombashi (161m)"},
+{name:"Onigiri Kuromon Market",desc:"Onigiri di Kuromon Market.",x:"86%",y:"62%",cls:"street",exit:"Nippombashi"},
+{name:"Kizu Market",desc:"Market seafood & street food.",x:"80%",y:"66%",cls:"seafood",exit:"Nippombashi"}
+],
+umeda: [
+{name:"Komugi no Megami Ramen",desc:"Ramen dry & ayam 1000-2000 yen. Alamat: KITTE Osaka 4F, 3-2-2 Umeda.",x:"38%",y:"52%",cls:"ramen",exit:"JR Osaka Station West Exit (terhubung langsung)"},
+{name:"Hanshin Snack Park",desc:"Food hall basement Hanshin Dept Store. Ramen 590-640 yen.",x:"62%",y:"50%",cls:"depachika",exit:"Hanshin Osaka Station"},
+{name:"Riku Cafe Fika",desc:"Kafe. Alamat: Grand Front Osaka South B1F, 4-20 Ofukacho.",x:"46%",y:"58%",cls:"cafe",exit:"JR Osaka Station"},
+{name:"Koushi Steak",desc:"Steak 1800 yen. Alamat: Dojima Chida Bldg 1F, 1-5-37 Dojima.",x:"30%",y:"64%",cls:"yakiniku",exit:"JR Kitashinchi (5 min)"},
+{name:"Osaka Fukushima Tachinomi",desc:"1 stop dari Osaka Station. Michelin 16 resto.",x:"42%",y:"72%",cls:"izakaya",exit:"Fukushima Station"}
+],
+other: [
+{name:"Yoshitake Amakusa Wagyu",desc:"Wagyu steak lunch 2200 yen. Alamat: Sanko Bldg Senba, 1-3-9 Minamihonmachi.",x:"30%",y:"30%",cls:"yakiniku",exit:"Sakaisuji-Hommachi Exit 1 (1 min)"},
+{name:"Nikuya Fukumatsu Tsutenkaku",desc:"Sukiyaki 1000-1600 yen. Alamat: 3-2-17 Ebisuhigashi, Naniwa-ku.",x:"36%",y:"40%",cls:"yakiniku",exit:"Dobutsuen-mae/Zoo-mae (1 min)"},
+{name:"Gyoza Club Rocklee",desc:"Gyoza 900 yen all you can eat. Alamat: 7-5 Ikedacho, Kita-ku.",x:"44%",y:"36%",cls:"street",exit:"JR Tenma / Tenjinbashisuji Rokuchome (3 min)"},
+{name:"512 Cafe & Bar Pancake",desc:"Pancake 1750-2000 yen. Alamat: Big Step South 1F/B1F, 2-9-28 Nishishinsaibashi.",x:"50%",y:"44%",cls:"cafe",exit:"Namba Exit 14/17"},
+{name:"Okonomiyaki Dontaku",desc:"Okonomiyaki. Alamat: 16-12 Doyama-cho, Kita-ku.",x:"40%",y:"48%",cls:"izakaya",exit:"Namba/Umeda"},
+{name:"Tempura Tendon Ebinoya",desc:"Tempura tendon 1500 yen. Alamat: Kuroishi Bldg, 2-3-21 Tenjinbashi, Kita-ku.",x:"48%",y:"54%",cls:"seafood",exit:"Tenjinbashisuji Rokuchome"},
+{name:"Jajanan Shinsaibashi",desc:"Jajanan Shinsaibashi.",x:"54%",y:"60%",cls:"street",exit:"Shinsaibashi"},
+{name:"Daikoku Drug Shinsaibashi",desc:"Drug store di Shinsaibashi-suji.",x:"58%",y:"64%",cls:"depachika",exit:"Shinsaibashi"}
+]
+};
+const map=document.getElementById('map');const tabs=document.querySelectorAll('.tab');const detail=document.getElementById('detail');const dTitle=document.getElementById('dTitle');const dDesc=document.getElementById('dDesc');const dInfo=document.getElementById('dInfo');
+function render(area){map.querySelectorAll('.card').forEach(c=>c.remove());DATA[area].forEach(item=>{const el=document.createElement('div');el.className='card '+item.cls;el.style.left=item.x;el.style.top=item.y;el.innerHTML=`<strong>${item.name}</strong><small>${item.desc}</small><span class="exit">🚉 ${item.exit}</span>`;el.addEventListener('click',()=>{detail.style.display='block';dTitle.textContent=item.name;dDesc.textContent=item.desc;dInfo.textContent='Stasiun/Exit: '+item.exit;detail.scrollIntoView({behavior:'smooth',block:'nearest'});});map.appendChild(el);});detail.style.display='none';}
+tabs.forEach(t=>{t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');render(t.dataset.area);});});
+render('dotonbori');
+</script>
+</body>
+</html>
