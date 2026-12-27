@@ -70,7 +70,7 @@ main{max-width:1100px;margin:auto;padding:6px 14px 30px;display:grid;gap:14px;gr
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const A={AM:"Amerikamura / Shinsaibashi",UM:"Umeda / Nakazakicho",NA:"Namba / Nipponbashi",KW:"Sanjo / Shijo / Gion",ST:"Around Kyoto Station"};
+const A={AM:"Amerikamura / Shinsaibashi",UM:"Umeda / Nakazakicho",NA:"Namba / Nipponbashi",KW:"Sanjo / Shijo / Gion",ST:"Around Kyoto Station",YA:"Yao",MY:"Miyakojima"};
 // name, area, categories, lat, lng, rating, reviews, place_id, note
 const D=[
 ["Kindal Shinsaibashi Amerikamura","AM","baju",34.671986,135.497583,5.0,2424,"ChIJGUQNMBDnAGARpXq_zmH6H6g","Branded clothing and shoes"],
@@ -107,7 +107,12 @@ const D=[
 ["Naniwa Camera Kyoto","KW","elek",35.003870,135.766218,4.5,377,"ChIJqdFEgpYIAWARHyCmBw99WYU","Cameras and lenses"],
 ["Mobax Kyoto Station","ST","elek",34.989148,135.758061,4.7,138,"ChIJNyivjKUIAWAR4mkMfOmCVhs","Used phones"],
 ["Kitamura Camera Used Center","ST","elek",34.987448,135.760003,3.9,194,"ChIJF7FjtZsIAWAR-ysV6Zukb4c","Cameras, 4th floor"]
-].map((r,i)=>({n:i+1,name:r[0],a:r[1],c:r[2].split(" "),lat:r[3],lng:r[4],r:r[5],v:r[6],id:r[7],note:r[8],city:["AM","UM","NA"].includes(r[1])?"Osaka":"Kyoto"}));
+,["Treasure Factory Yao","YA","tas baju elek",34.619011,135.610675,4.3,597,"ChIJ22TF-08nAWARTiMRQDAUqMw","Clothing, bags, appliances and furniture"],
+["Super 2nd Street Yao","YA","baju tas",34.625989,135.605435,3.7,593,"ChIJ_fV3RdghAWARyf_Z--qntY0","Clothing and bags, large store"],
+["BOOKOFF SUPER BAZAAR Yao Nagahata","YA","baju tas",34.612169,135.596566,3.9,1092,"ChIJ3TwxowTZAGAREMwO9JW6yZQ","Clothing, bags and hobby goods; farther from the other Yao stores"],
+["2nd Street Shinsaibashi","AM","tas baju",34.670205,135.501441,3.5,219,"ChIJhb5u9hPnAGARGSzFK9D_h7k","Near Dotonbori; bags, clothing, wallets"],
+["2nd Street Miyakojima","MY","baju tas",34.716604,135.530921,3.2,191,"ChIJsysm88_hAGARKB1plYaFmeU","Large store, lots of clothing"]
+].map((r,i)=>({n:i+1,name:r[0],a:r[1],c:r[2].split(" "),lat:r[3],lng:r[4],r:r[5],v:r[6],id:r[7],note:r[8],city:["AM","UM","NA","YA","MY"].includes(r[1])?"Osaka":"Kyoto"}));
 const C={tas:"Bags",baju:"Clothing",elek:"Electronics"};
 const stars=r=>`<span class="stars" role="img" aria-label="${r} out of 5"><span style="width:${r*20}%">★★★★★</span>★★★★★</span>`;
 const $=id=>document.getElementById(id);
