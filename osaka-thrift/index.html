@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osaka &amp; Kyoto Thrift Stores</title>
+<meta name="claude:search" content="Directory of second-hand bag, clothing and electronics stores in Osaka and Kyoto. Search by city, area, category or keyword, pick a number on the schematic map, then open it in Google Maps.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#22201d;--mut:#6d665d;--line:#e3ddd3;--tas:#b0306a;--baju:#1f6f8b;--elek:#8a5a00;--hi:#e8381a}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--card:#211e1b;--ink:#f1ede7;--mut:#aaa197;--line:#39342e;--tas:#f07ab0;--baju:#66c0dd;--elek:#e6ad45;--hi:#ff6a4d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:auto;padding:20px 14px 6px}h1{margin:0 0 4px;font-size:26px}header p{margin:0;color:var(--mut)}
+.bar{max-width:1100px;margin:auto;padding:8px 14px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.bar input,.bar select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+</style>
+<header><h1>Osaka &amp; Kyoto Thrift Stores</h1><p>Second-hand bags, clothing and electronics. Tap a store or a number on the map.</p></header>
+<div class="bar">
+<input id="q" type="search" placeholder="Search store or brand" aria-label="Search">
+<select id="city" aria-label="City"><option value="">All cities</option><option>Osaka</option><option>Kyoto</option></select>
+<select id="area" aria-label="Area"></select>
+<select id="cat" aria-label="Category"><option value="">All categories</option><option value="tas">Bags</option><option value="baju">Clothing</option><option value="elek">Electronics</option></select>
+</div>
+<style>
+main{max-width:1100px;margin:auto;padding:6px 14px 30px;display:grid;gap:14px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+.mapwrap{position:sticky;top:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;z-index:2}
+#map{height:460px;border-radius:10px;margin-top:8px;z-index:0}#gps{border:0;cursor:pointer;width:100%}
+.mk{width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px/24px system-ui;text-align:center;box-shadow:0 1px 4px #0006}
+.mk.on{background:var(--hi)!important;animation:blink .8s step-end infinite;box-shadow:0 0 0 6px #e8381a55}
+@keyframes blink{50%{opacity:.25}}
+.mk{position:relative}.mk::after{content:'⭐';position:absolute;top:-9px;right:-9px;width:16px;height:16px;border-radius:50%;background:#fff;font-size:10px;line-height:16px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;padding:6px 2px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
+.info{padding:8px 4px 2px;min-height:48px}.note{font-size:12px;color:var(--mut)}
+.stars{position:relative;display:inline-block;color:#bbb;white-space:nowrap;letter-spacing:1px}.stars span{position:absolute;left:0;top:0;overflow:hidden;color:#f5a800}
+.btn{display:inline-block;padding:7px 12px;border-radius:9px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:13px;font-weight:600}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:8px;display:grid;grid-template-columns:30px 1fr;gap:10px;cursor:pointer;scroll-margin-top:60vh}
+.item.on{border-color:var(--hi);box-shadow:0 0 0 2px var(--hi)}
+.num{width:30px;height:30px;border-radius:50%;border:0;padding:0;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+@media (prefers-color-scheme:dark){.num{color:#161412}}
+.item h3{margin:0;font-size:15px}.meta{color:var(--mut);font-size:13px;margin:2px 0 7px}
+@media (max-width:760px){main{grid-template-columns:minmax(0,1fr)}.mapwrap{top:0}#map{height:36vh}}
+</style>
+<main>
+<section class="mapwrap">
+<button class="btn" id="gps" type="button">Find the store nearest to me</button><div class="note" id="gpsmsg" aria-live="polite"></div><div id="map"></div><div class="legend"><span><i style="background:var(--tas)"></i>Bags</span><span><i style="background:var(--baju)"></i>Clothing</span><span><i style="background:var(--elek)"></i>Electronics</span><span><i style="background:#1a73e8"></i>You</span></div>
+<div class="info" id="info" aria-live="polite">Select a number to see details.</div>
+<div class="note">Distances are straight-line, not walking distance.</div>
+</section>
+<section><div class="note" id="count"></div><div id="list"></div>
+<p class="note">Stars are Google Maps ratings (review count in brackets), taken on 27 December 2026. They are not combined with other review sites. Ratings, stock and opening hours can change. Brand mentions come from visitor reviews and do not guarantee stock.</p></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const A={AM:"Amerikamura / Shinsaibashi",UM:"Umeda / Nakazakicho",NA:"Namba / Nipponbashi",KW:"Sanjo / Shijo / Gion",ST:"Around Kyoto Station"};
+// name, area, categories, lat, lng, rating, reviews, place_id, note
+const D=[
+["Kindal Shinsaibashi Amerikamura","AM","baju",34.671986,135.497583,5.0,2424,"ChIJGUQNMBDnAGARpXq_zmH6H6g","Branded clothing and shoes"],
+["JAM Amerika-mura 2nd Store","AM","baju",34.674039,135.498275,4.8,142,"ChIJ_SbkeCDnAGARdgGFBWA0Bc8","Vintage"],
+["Pigsty Amemura","AM","baju",34.672888,135.498571,4.8,167,"ChIJr4gwWdznAGAR-Ze6-gnEQE8","American vintage"],
+["TreFacStyle America-mura","AM","baju",34.671533,135.497872,4.5,393,"ChIJhUoENBDnAGAR59YgXGnyG-0","Streetwear"],
+["KOMEHYO Osaka Shinsaibashi","AM","tas",34.671748,135.501607,5.0,1157,"ChIJX9nlTMrnAGARRxDIJP3porM","Luxury goods; reviews mention LV"],
+["KOMEHYO Shinsaibashi","AM","tas",34.672622,135.502187,4.9,1281,"ChIJ51gzzxbnAGAR8UIS6xQjqgY","Luxury goods"],
+["ALLU Shinsaibashi","AM","tas",34.671419,135.501607,5.0,2708,"ChIJI8vM8CHnAGAR2kktKl50Mtw","Luxury bags"],
+["OKURA Shinsaibashi","AM","tas",34.672487,135.501976,5.0,2412,"ChIJc6LYlF7nAGAR9UPu-npSAwQ","Designer bags; reviews mention LV"],
+["BRAND OFF Shinsaibashi","AM","tas",34.672961,135.501938,4.9,747,"ChIJx4PV0xbnAGARCNe2c7XK71I","Designer bags, floor B1"],
+["Daikokuya Osaka Minami","AM","tas",34.670106,135.501300,4.9,398,"ChIJWxJS8BPnAGARLZ1ng5Uoypc","Bags, wallets, watches"],
+["Brand Gallery Higashi-Shinsaibashi","AM","tas",34.673438,135.502932,5.0,576,"ChIJbboWflvnAGARVOI4dgC0P1Q","Vintage bags; check the straps"],
+["BRAND OFF Umeda (Shibata)","UM","tas",34.705248,135.495999,4.9,679,"ChIJpcPEZ5_nAGARlTb3rIbfSHk","Designer bags; reviews mention Celine and LV"],
+["Furugiya Eden","UM","baju",34.707765,135.504037,5.0,522,"ChIJv7Yv5WnnAGARLvrciISi1ms","Curated vintage"],
+["RAUM VINTAGE Nakazaki","UM","baju",34.707739,135.503847,5.0,98,"ChIJ3xcGO83nAGARJ7XiEt17Byo","Vintage coats"],
+["Furugiya KROOL","UM","baju",34.708518,135.503565,4.9,94,"ChIJn4EV1gDnAGAR3dXH-kJEtbY","Affordable; steep stairs"],
+["olfe.vintage","UM","baju",34.708225,135.505325,4.8,216,"ChIJrbVfN8rnAGARs28n4Hhc8m0","Vintage tees"],
+["LOWECO by JAM Nakazakicho","UM","baju",34.706972,135.501568,4.7,114,"ChIJ0waLgvvnAGARnusoISMHtTM","Budget vintage"],
+["BOOKOFF PLUS Namba Ebisubashi","NA","tas baju",34.667807,135.501410,4.1,4025,"ChIJgxLkXxPnAGARWJN8WxTACJI","Used bags and clothing"],
+["Iosys Namba","NA","elek",34.661080,135.504757,4.0,832,"ChIJRcIoTGjnAGARUiFY1HLuHvI","Phones and gadgets"],
+["IOSYS Nippombashi 4 Chome","NA","elek",34.658742,135.505631,3.9,841,"ChIJh9KL7mfnAGAR7AbF6FBmp0g","Phones and laptops; ask about warranty"],
+["SURUGA-YA Nipponbashi","NA","elek",34.660204,135.505711,3.8,776,"ChIJ51SvEWjnAGARPA6EuPAVGDU","Games and consoles"],
+["SALAMANCA VINTAGE Sanjo","KW","tas baju",35.008658,135.767899,5.0,5172,"ChIJPx5WmHwJAWAR0ElC9XTmtCU","Reviews mention Coach and LV"],
+["SALAMANCA VINTAGE Shijo","KW","tas",35.001687,135.766999,5.0,5064,"ChIJW-fXA0sJAWARX8kUKusWdQo","Reviews mention LV"],
+["SALAMANCA VINTAGE Gion","KW","tas",35.000904,135.777692,5.0,2267,"ChIJHWed3zkHAWARMG4shm0F_PI","Reviews mention LV"],
+["OKURA Kyoto Karasuma","KW","tas",35.005128,135.762005,5.0,1189,"ChIJ76gav7te0IQRQ9_KVSLVxKY","Luxury bags"],
+["BRAND OFF Kyoto","KW","tas",35.005020,135.769408,4.9,1738,"ChIJz-rdHZUIAWARMBUWX7gIYjc","Designer bags"],
+["BRING Kyoto Kawaramachi","KW","tas baju",35.007145,135.769283,4.9,383,"ChIJxWFB36YJAWARxMXsaPzWHKw","Luxury fashion"],
+["kindal Kyoto","KW","tas baju",35.005366,135.766658,4.9,1338,"ChIJPTJoG5QIAWARSnpIXl5ydeM","Pre-owned brands"],
+["ROGER'S Kyoto","KW","baju",35.007487,135.766649,4.8,334,"ChIJzU1y25MIAWARiesbI54EfpI","Americana and denim"],
+["JAM Kyoto","KW","baju",35.008504,135.766334,4.6,279,"ChIJaTApKJIIAWARhMhAOZHPDcM","Vintage, large store"],
+["Big Time Kyoto","KW","baju",35.008772,135.767445,3.9,124,"ChIJo4AKnOYJAWARG0bwebKAbQ4","Large; reviews say a bit pricey"],
+["Naniwa Camera Kyoto","KW","elek",35.003870,135.766218,4.5,377,"ChIJqdFEgpYIAWARHyCmBw99WYU","Cameras and lenses"],
+["Mobax Kyoto Station","ST","elek",34.989148,135.758061,4.7,138,"ChIJNyivjKUIAWAR4mkMfOmCVhs","Used phones"],
+["Kitamura Camera Used Center","ST","elek",34.987448,135.760003,3.9,194,"ChIJF7FjtZsIAWAR-ysV6Zukb4c","Cameras, 4th floor"]
+].map((r,i)=>({n:i+1,name:r[0],a:r[1],c:r[2].split(" "),lat:r[3],lng:r[4],r:r[5],v:r[6],id:r[7],note:r[8],city:["AM","UM","NA"].includes(r[1])?"Osaka":"Kyoto"}));
+const C={tas:"Bags",baju:"Clothing",elek:"Electronics"};
+const stars=r=>`<span class="stars" role="img" aria-label="${r} out of 5"><span style="width:${r*20}%">★★★★★</span>★★★★★</span>`;
+const $=id=>document.getElementById(id);
+const link=s=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.name)+"&query_place_id="+s.id;
+const col=s=>"var(--"+s.c[0]+")";
+let sel=null,shown=[];
+function areas(){const c=$("city").value,old=$("area").value;$("area").innerHTML='<option value="">All areas</option>'+Object.keys(A).filter(k=>!c||D.some(s=>s.a===k&&s.city===c)).map(k=>`<option value="${k}">${A[k]}</option>`).join("");$("area").value=old;if($("area").selectedIndex<0)$("area").value=""}
+const map=L.map("map").setView([34.85,135.63],10);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const layer=L.layerGroup().addTo(map),marks={};
+let me=null,meMark=null;
+function km(s){const r=Math.PI/180,x=Math.sin((s.lat-me[0])*r/2),y=Math.sin((s.lng-me[1])*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(me[0]*r)*Math.cos(s.lat*r)*y*y))}
+const far=d=>d<1?Math.round(d*1000)+" m":d.toLocaleString("en-US",{maximumFractionDigits:d<10?1:0})+" km";
+const route=s=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.name)+"&destination_place_id="+s.id;
+const icon=s=>L.divIcon({className:"",iconSize:[28,28],iconAnchor:[14,14],html:`<div class="mk" data-n="${s.n}" style="background:${col(s)}">${s.n}</div>`});
+function pins(){
+  layer.clearLayers();
+  shown.forEach(s=>marks[s.n]=L.marker([s.lat,s.lng],{icon:icon(s),title:s.name}).addTo(layer).on("click",()=>{sel=s.n;mark();document.querySelector(`.item[data-n="${sel}"]`).scrollIntoView({behavior:"smooth",block:"nearest"})}));
+}
+function spread(){
+  const P=shown.map(s=>{const p=map.project([s.lat,s.lng]);return{s,x:p.x,y:p.y}});
+  for(let t=0;t<120;t++)for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<31){if(!d){dx=1;d=1}const m=(31-d)/2/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
+  P.forEach(p=>marks[p.s.n].setLatLng(map.unproject([p.x,p.y])));
+}
+map.on("zoomend",()=>{spread();mark()});
+function fit(){
+  const pts=shown.map(s=>[s.lat,s.lng]);
+  if(me&&shown.length){const near=shown.slice(0,3).map(s=>[s.lat,s.lng]);map.fitBounds([me,...near],{padding:[30,30],maxZoom:17,animate:false})}
+  else if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:17,animate:false});
+}
+function draw(){
+  const q=$("q").value.trim().toLowerCase(),c=$("city").value,a=$("area").value,k=$("cat").value;
+  shown=D.filter(s=>(!c||s.city===c)&&(!a||s.a===a)&&(!k||s.c.includes(k))&&(!q||(s.name+" "+s.note+" "+A[s.a]+" "+s.city).toLowerCase().includes(q)));
+  if(!shown.some(s=>s.n===sel))sel=null;
+  if(me)shown.sort((x,z)=>km(x)-km(z));
+  pins();fit();spread();
+  $("count").textContent=shown.length?shown.length+" stores":"No matching stores. Try removing a filter.";
+  $("list").innerHTML=shown.map(s=>`<article class="item" data-n="${s.n}"><button class="num" style="background:${col(s)}" aria-label="Show on map">${s.n}</button><div><h3>${s.name}</h3><div class="meta">${me?`<b>${far(km(s))} from you</b><br>`:""}${stars(s.r)} ${s.r.toFixed(1)} (${s.v.toLocaleString("en-US")}) · ${s.c.map(x=>C[x]).join(", ")} · ${s.city}, ${A[s.a]}<br>${s.note}</div><a class="btn" href="${link(s)}" target="_blank" rel="noopener">Open in Google Maps</a> <a class="btn" href="${route(s)}" target="_blank" rel="noopener">Directions</a> <a class="btn" href="https://search.yahoo.co.jp/search?p=${encodeURIComponent(s.name+" 口コミ")}" target="_blank" rel="noopener">Yahoo reviews</a></div></article>`).join("");
+  mark();
+}
+function mark(){
+  document.querySelectorAll("[data-n]").forEach(e=>e.classList.toggle("on",+e.dataset.n===sel));
+  shown.forEach(x=>marks[x.n].setZIndexOffset(x.n===sel?1000:0));
+  const s=D[sel-1];
+  $("info").innerHTML=s?`<b>${s.n}. ${s.name}</b> · ${stars(s.r)} ${s.r.toFixed(1)}<br><a class="btn" href="${link(s)}" target="_blank" rel="noopener">Open in Google Maps</a>`:"Select a number to see details.";
+}
+$("list").addEventListener("click",e=>{if(e.target.closest("a"))return;const i=e.target.closest(".item");if(i){sel=+i.dataset.n;const x=D[sel-1];map.setView([x.lat,x.lng],17);mark()}});
+$("city").onchange=()=>{areas();draw()};$("area").onchange=$("cat").onchange=$("q").oninput=draw;
+$("gps").onclick=()=>{
+  if(!navigator.geolocation){$("gpsmsg").textContent="This browser does not support GPS.";return}
+  $("gpsmsg").textContent="Finding your location…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    me=[p.coords.latitude,p.coords.longitude];
+    if(meMark)meMark.remove();
+    meMark=L.marker(me,{icon:L.divIcon({className:"",iconSize:[18,18],iconAnchor:[9,9],html:'<div class="me"></div>'}),title:"Your location"}).addTo(map);
+    draw();
+    if(shown.length){sel=shown[0].n;mark();$("gpsmsg").textContent=`Nearest: ${shown[0].name}, ${far(km(shown[0]))}`}else $("gpsmsg").textContent="";
+  },e=>{$("gpsmsg").textContent=e.code===1?"Location permission denied. Allow location access in your browser.":"Could not get your location. Try again in an open area."},{enableHighAccuracy:true,timeout:15000});
+};
+areas();draw();
+</script>
+</body>
+</html>
