@@ -16,8 +16,10 @@
   header p{opacity:.95;font-size:1.05rem}
   .badge{display:inline-block;background:rgba(255,255,255,.25);padding:6px 16px;border-radius:30px;margin-top:14px;font-size:.9rem}
   nav{background:var(--dark);position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:10px}
-  nav a{color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:.9rem}
+  nav a{color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:.9rem;transition:background .2s}
   nav a:hover{background:var(--pink)}
+  nav a.food-link{background:#fff;color:#e8437a;font-weight:700}
+  nav a.food-link:hover{background:#ffe3ee;color:#a82a55}
   main{max-width:1000px;margin:0 auto;padding:30px 18px 60px}
   section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;margin-bottom:26px;box-shadow:0 4px 18px rgba(232,67,122,.06)}
   h2{color:var(--pink);font-size:1.45rem;margin-bottom:16px;border-bottom:2px solid var(--border);padding-bottom:10px}
@@ -36,6 +38,12 @@
   .warn{background:#ffecec;border-left:4px solid #e8437a;padding:12px 16px;border-radius:8px;margin:12px 0;font-size:.92rem}
   .step{background:#f7f7fb;border-left:4px solid var(--pink);padding:10px 14px;border-radius:6px;margin:8px 0;font-size:.92rem}
   .total{background:#fde8ef;border:2px solid var(--pink);border-radius:10px;padding:14px 16px;margin:12px 0;font-weight:bold;color:#a82a55}
+  .food-cta{margin:14px 0 20px}
+  .food-cta a{display:inline-block;background:linear-gradient(135deg,#e8437a,#ff8fb1);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;text-decoration:none;box-shadow:0 4px 14px rgba(232,67,122,.25)}
+  .food-cta a:hover{filter:brightness(1.05)}
+  .food-cta p{font-size:.86rem;color:var(--gray);margin-top:8px}
+  .floating-food{position:fixed;bottom:20px;right:20px;background:#e8437a;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(232,67,122,.35);z-index:99;font-size:.9rem}
+  .floating-food:hover{background:#c73565}
   footer{text-align:center;color:var(--gray);font-size:.85rem;padding:20px}
   @media(max-width:600px){header h1{font-size:1.6rem}section{padding:18px}table{font-size:.82rem}th,td{padding:7px 8px}}
 </style>
@@ -56,6 +64,7 @@
   <a href="#transport">Transportasi</a>
   <a href="#biaya">Biaya & Tiket</a>
   <a href="#tips">Tips</a>
+  <a class="food-link" href="https://jdstudio.my.id/osakafood/" target="_blank" rel="noopener">🍜 Peta Kuliner</a>
 </nav>
 
 <main>
@@ -110,6 +119,12 @@
 <!-- ================= MAKAN ================= -->
 <section id="makan">
   <h2>4. Rekomendasi Rumah Makan (Halal-friendly)</h2>
+
+  <div class="food-cta">
+    <a href="https://jdstudio.my.id/osakafood/" target="_blank" rel="noopener">🍜 Buka Peta Kuliner Osaka (Interaktif)</a>
+    <p>Filter berdasarkan daerah & kategori makanan, lengkap dengan stasiun/exit terdekat dan tombol Google Maps.</p>
+  </div>
+
   <h3>Dekat Aaron West (Shinsekai / Namba)</h3>
   <ul>
     <li><strong>Naritaya (Halal Ramen Namba)</strong> — ramen kuah ayam tanpa babi/alkohol. ¥1.000–¥1.600.</li>
@@ -273,6 +288,8 @@
 </section>
 
 </main>
+
+<a class="floating-food" href="https://jdstudio.my.id/osakafood/" target="_blank" rel="noopener">🍜 Peta Kuliner</a>
 
 <footer>
   Dibuat untuk perencanaan liburan keluarga · 16–25 Maret 2027 · Aaron West Osaka · Selamat merencanakan! 🌸
