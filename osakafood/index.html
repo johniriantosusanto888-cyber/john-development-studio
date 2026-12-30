@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Osaka & Kyoto Food Map v17 — Corrected Coordinates</title>
+<title>Osaka & Kyoto Food Map v18 — Sushi Chains + Hotel</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--green:#1f5e4b;--ink:#2b2b2b;--shadow:0 6px 18px rgba(0,0,0,.10);--bg:#f6f1e7;}
@@ -64,8 +64,8 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
 
 <header>
   <div>
-    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v17</span></h1>
-    <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Payment info • GPS nearby • Hotel pin</div>
+    <h1>OSAKA &amp; KYOTO FOOD MAP <span style="font-size:12px;color:#6b6358">v18</span></h1>
+    <div class="sub">City + Area + Category filters • Real OpenStreetMap • ⭐ ratings • Payment info • GPS nearby • Hotel pin • Sushi chains</div>
   </div>
 </header>
 
@@ -108,7 +108,7 @@ footer{font-size:11px;color:#7a7064;padding:0 16px 12px;text-align:center;}
   <div id="map"></div>
 </div>
 
-<footer>* Pin "±" = approximate area. ⭐ rating based on Tabelog & reviews. Payment info is a guide — confirm locally. GPS uses your browser location. Hotel pin = Aaron West Osaka.</footer>
+<footer>* Pin "±" = approximate area. ⭐ rating based on Tabelog & reviews. Payment info is a guide — confirm locally. GPS uses your browser location. Hotel pin = Aaron West Osaka. Chain restaurants shown only when Category = Chain Restaurant.</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -151,7 +151,6 @@ const AREAS = {
   arashiyama: {label:"Kyoto · Arashiyama", city:"kyoto"}
 };
 
-// Corrected hotel coordinate (based on NAVITIME / Google Maps link)
 const HOTEL = {
   name:"Hotel Aaron West, Osaka",
   lat:34.651271,
@@ -237,17 +236,17 @@ const PLACES = [
   {n:"Hama Sushi Tamade Ekimae", c:"seafood", a:"nishinari", lat:34.6255, lng:135.4955, price:"Tuna ¥120, Salmon ¥100", addr:"2-7-14 Tamade Nishi, Nishinari-ku, Osaka", st:"Tamade Station Exit 5 (1 min)", approx:false, rating:4, hours:"05:00-03:00 daily", note:"Accepts credit cards, e-money, QR", pay:"Cash / Credit card / E-money / QR"},
 
   // ===== CHAIN RESTAURANTS =====
-  // --- Corrected coordinates near Hotel Aaron West ---
-  {n:"Nakau Haginichaya", c:"chain", a:"shinsekai", lat:34.6435, lng:135.5010, price:"Oyakodon ¥500-800", addr:"2-5-12 Hanazonokita, Nishinari-ku, Osaka", st:"Shin-Imamiya Station (551m)", approx:true, rating:3, hours:"04:00-03:00", note:"Closest beef bowl/oyakodon to Aaron West Hotel. Coordinates based on official address.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 萩之茶屋店 大阪"},
-  {n:"Nakau Ebisu", c:"chain", a:"shinsekai", lat:34.6535, lng:135.5035, price:"Oyakodon ¥500-800", addr:"2-8-16 Ebisunishi, Naniwa-ku, Osaka", st:"Shin-Imamiya Station (567m)", approx:true, rating:3, hours:"04:00-03:00", note:"Near hotel. Coordinates based on official address.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 恵美須店 大阪"},
-  {n:"Matsuya Ebisucho", c:"chain", a:"shinsekai", lat:34.6555, lng:135.5045, price:"Gyudon ¥400-800", addr:"2-1-32 Ebisunishi, Naniwa-ku, Osaka", st:"Ebisucho Station (603m)", approx:true, rating:3, hours:"24 hours", note:"Closest Matsuya to hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Matsuya 恵美須町店 大阪"},
-  {n:"Sukiya Daikokucho Ekimae", c:"chain", a:"shinsekai", lat:34.6465, lng:135.4955, price:"Gyudon ¥400-800", addr:"3-11-10 Shikitsuhigashi, Naniwa-ku, Osaka", st:"Daikokucho Station (619m)", approx:true, rating:3, hours:"24 hours", note:"Closest Sukiya to hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Sukiya 大国町駅前店 大阪"},
-  {n:"Sukiya Sakaisuji Ebisucho", c:"chain", a:"shinsekai", lat:34.6568, lng:135.5060, price:"Gyudon ¥400-800", addr:"5-13-18 Nipponbashi, Naniwa-ku, Osaka", st:"Ebisucho Station (789m)", approx:true, rating:3, hours:"24 hours", note:"Near hotel. Google Maps shows ~7 min walk from Hotel Aaron West. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Sukiya 堺筋恵美須町店 大阪"},
-  {n:"Yoshinoya Daikokucho", c:"chain", a:"shinsekai", lat:34.6460, lng:135.4960, price:"Gyudon ¥400-800", addr:"2-5-11 Shikitsuhigashi, Naniwa-ku, Osaka", st:"Daikokucho Station (714m)", approx:true, rating:3, hours:"Varies", note:"Closest Yoshinoya to hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Yoshinoya 大国町店 大阪"},
-  {n:"Yoshinoya Ebisucho", c:"chain", a:"shinsekai", lat:34.6565, lng:135.5055, price:"Gyudon ¥400-800", addr:"5-13-9 Nipponbashi, Naniwa-ku, Osaka", st:"Ebisucho Station (731m)", approx:true, rating:3, hours:"Varies", note:"Near hotel. Coordinates based on official address.", pay:"Cash / Credit card / IC", search:"Yoshinoya 恵美須町店 大阪"},
+  // --- Near Hotel (corrected coordinates) ---
+  {n:"Nakau Haginichaya", c:"chain", a:"shinsekai", lat:34.6435, lng:135.5010, price:"Oyakodon ¥500-800", addr:"2-5-12 Hanazonokita, Nishinari-ku, Osaka", st:"Shin-Imamiya Station (551m)", approx:true, rating:3, hours:"04:00-03:00", note:"Closest beef bowl/oyakodon to Aaron West Hotel.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 萩之茶屋店 大阪"},
+  {n:"Nakau Ebisu", c:"chain", a:"shinsekai", lat:34.6535, lng:135.5035, price:"Oyakodon ¥500-800", addr:"2-8-16 Ebisunishi, Naniwa-ku, Osaka", st:"Shin-Imamiya Station (567m)", approx:true, rating:3, hours:"04:00-03:00", note:"Near hotel.", pay:"Cash / Credit card / E-money / QR", search:"Nakau 恵美須店 大阪"},
+  {n:"Matsuya Ebisucho", c:"chain", a:"shinsekai", lat:34.6555, lng:135.5045, price:"Gyudon ¥400-800", addr:"2-1-32 Ebisunishi, Naniwa-ku, Osaka", st:"Ebisucho Station (603m)", approx:true, rating:3, hours:"24 hours", note:"Closest Matsuya to hotel.", pay:"Cash / Credit card / IC", search:"Matsuya 恵美須町店 大阪"},
+  {n:"Sukiya Daikokucho Ekimae", c:"chain", a:"shinsekai", lat:34.6465, lng:135.4955, price:"Gyudon ¥400-800", addr:"3-11-10 Shikitsuhigashi, Naniwa-ku, Osaka", st:"Daikokucho Station (619m)", approx:true, rating:3, hours:"24 hours", note:"Closest Sukiya to hotel.", pay:"Cash / Credit card / IC", search:"Sukiya 大国町駅前店 大阪"},
+  {n:"Sukiya Sakaisuji Ebisucho", c:"chain", a:"shinsekai", lat:34.6568, lng:135.5060, price:"Gyudon ¥400-800", addr:"5-13-18 Nipponbashi, Naniwa-ku, Osaka", st:"Ebisucho Station (789m)", approx:true, rating:3, hours:"24 hours", note:"Near hotel. Google Maps shows ~7 min walk from Hotel Aaron West.", pay:"Cash / Credit card / IC", search:"Sukiya 堺筋恵美須町店 大阪"},
+  {n:"Yoshinoya Daikokucho", c:"chain", a:"shinsekai", lat:34.6460, lng:135.4960, price:"Gyudon ¥400-800", addr:"2-5-11 Shikitsuhigashi, Naniwa-ku, Osaka", st:"Daikokucho Station (714m)", approx:true, rating:3, hours:"Varies", note:"Closest Yoshinoya to hotel.", pay:"Cash / Credit card / IC", search:"Yoshinoya 大国町店 大阪"},
+  {n:"Yoshinoya Ebisucho", c:"chain", a:"shinsekai", lat:34.6565, lng:135.5055, price:"Gyudon ¥400-800", addr:"5-13-9 Nipponbashi, Naniwa-ku, Osaka", st:"Ebisucho Station (731m)", approx:true, rating:3, hours:"Varies", note:"Near hotel.", pay:"Cash / Credit card / IC", search:"Yoshinoya 恵美須町店 大阪"},
 
   // --- Sushiro Osaka ---
-  {n:"Sushiro Dotonbori", c:"chain", a:"dotonbori", lat:34.6685, lng:135.5015, price:"¥150-/plate", addr:"中座くいだおれビル 2F, 1-7-21 Dotonbori, Chuo-ku, Osaka", st:"Namba Exit 14 (5 min)", approx:false, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+  {n:"Sushiro Dotonbori", c:"chain", a:"dotonbori", lat:34.6685, lng:135.5015, price:"¥150-/plate", addr:"中座くいだおれビル 2F, 1-7-21 Dotonbori, Chuo-ku, Osaka", st:"Namba Exit 14 (5 min)", approx:false, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain. Credit cards accepted.", pay:"Cash / Credit card / QR"},
   {n:"Sushiro Namba Sennichimae", c:"chain", a:"namba", lat:34.6668, lng:135.5028, price:"¥150-/plate", addr:"YES・NAMBAビル 4F, 12-7 Namba Sennichimae, Chuo-ku, Osaka", st:"Namba Exit 14/17", approx:false, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
   {n:"Sushiro Namba AMZA", c:"chain", a:"namba", lat:34.6660, lng:135.5020, price:"¥150-/plate", addr:"アムザ1000 4F, 2-9-17 Sennichimae, Chuo-ku, Osaka", st:"Namba Exit 14/17", approx:true, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
   {n:"Sushiro Umeda Chayamachi", c:"chain", a:"umeda", lat:34.7035, lng:135.4995, price:"¥150-/plate", addr:"イースクエア茶屋町 6F, 2-16 Chayamachi, Kita-ku, Osaka", st:"Osaka-Umeda (Hankyu) 1 min", approx:false, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
@@ -261,47 +260,64 @@ const PLACES = [
   {n:"Sushiro Kyoto Fushimi", c:"chain", a:"fushimi", lat:34.9450, lng:135.7600, price:"¥150-/plate", addr:"53 Nakajima Hinoue-cho, Fushimi-ku, Kyoto", st:"Fushimi-Momoyama", approx:true, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
   {n:"Sushiro Kyoto Saiin", c:"chain", a:"central", lat:35.0040, lng:135.7320, price:"¥150-/plate", addr:"アフレ西院 2F, 1-1 Saiin Higashi Jungan-cho, Ukyo-ku, Kyoto", st:"Saiin Station", approx:true, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
 
-  // --- Hama Sushi ---
+  // --- Kura Sushi Osaka (NEW) ---
+  {n:"Kura Sushi Ebisuhigashi", c:"chain", a:"shinsekai", lat:34.6510, lng:135.5060, price:"¥150-/plate", addr:"2-6-3 Ebisuhigashi, Naniwa-ku, Osaka", st:"Ebisucho Station (4 min)", approx:false, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Very close to Hotel Aaron West (~5 min walk). Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+  {n:"Kura Sushi Namba Sennichimae", c:"chain", a:"namba", lat:34.6662, lng:135.5035, price:"¥150-/plate", addr:"2-8-4 Sennichimae, Chuo-ku, Osaka", st:"Namba Exit 14/17", approx:false, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+  {n:"Kura Sushi Namba BRAVE", c:"chain", a:"namba", lat:34.6665, lng:135.5040, price:"¥150-/plate", addr:"15-15 Namba Sennichimae, BRÁVE Namba 4F, Chuo-ku, Osaka", st:"Namba Exit 14/17", approx:true, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+  {n:"Kura Sushi Nambanaka", c:"chain", a:"namba", lat:34.6625, lng:135.4995, price:"¥150-/plate", addr:"2-11-18 Nambanaka, Naniwa-ku, Osaka", st:"Namba Station", approx:true, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+  {n:"Kura Sushi Shikitsuhigashi", c:"chain", a:"naniwa", lat:34.6555, lng:135.4955, price:"¥150-/plate", addr:"1-8-23 Shikitsuhigashi, Naniwa-ku, Osaka", st:"Daikokucho Station", approx:true, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+
+  // --- Kura Sushi Kyoto (NEW) ---
+  {n:"Kura Sushi Kyoto Teramachi", c:"chain", a:"central", lat:35.0050, lng:135.7675, price:"¥150-230/plate", addr:"302 Higashi Daimonji-cho, Teramachi-dori Shijo Agaru, Nakagyo-ku, Kyoto", st:"Kyoto-Kawaramachi", approx:false, rating:4, hours:"11:00-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+  {n:"Kura Sushi Kyoto Kawaramachi", c:"chain", a:"kawaramachi", lat:35.0040, lng:135.7695, price:"¥150-/plate", addr:"Kawaramachi area, Nakagyo-ku, Kyoto", st:"Kyoto-Kawaramachi", approx:true, rating:4, hours:"Mon-Fri 11:00-23:00; Sat-Sun 10:30-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+
+  // --- Hama Sushi Osaka & Kyoto ---
   {n:"Hama Sushi Tamade Ekimae", c:"chain", a:"nishinari", lat:34.6255, lng:135.4955, price:"Tuna ¥120, Salmon ¥100", addr:"2-7-14 Tamade Nishi, Nishinari-ku, Osaka", st:"Tamade Station Exit 5 (1 min)", approx:false, rating:4, hours:"05:00-03:00 daily", note:"Conveyor sushi chain.", pay:"Cash / Credit card / E-money / QR"},
   {n:"Hama Sushi Shijo Mibu", c:"chain", a:"central", lat:35.0035, lng:135.7480, price:"¥100-250/plate", addr:"2-1 Mibu Sennen-cho, Nakagyo-ku, Kyoto", st:"Saiin Station", approx:true, rating:4, hours:"Mon-Fri 11:00-24:00; Sat-Sun 10:00-24:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
   {n:"Hama Sushi Fushimi Shinborikawa", c:"chain", a:"fushimi", lat:34.9350, lng:135.7550, price:"¥100-250/plate", addr:"27-2 Yokooji Shimomisuji Tsujido-cho, Fushimi-ku, Kyoto", st:"Chushojima Station", approx:true, rating:4, hours:"Varies", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
   {n:"Hama Sushi Kinkakuji", c:"chain", a:"central", lat:35.0330, lng:135.7280, price:"¥100-250/plate", addr:"1 Kinugasa Tenjinmori-cho, Kita-ku, Kyoto", st:"Kitanohakubaicho Station", approx:true, rating:4, hours:"Mon-Fri 11:00-24:00; Sat-Sun 10:00-24:00", note:"Conveyor sushi chain near Kinkakuji.", pay:"Cash / Credit card / QR"},
 
-  // --- Nakau ---
+  // --- Daiki Suisan Osaka (NEW) ---
+  {n:"Daiki Suisan Dotonbori", c:"chain", a:"dotonbori", lat:34.6680, lng:135.5025, price:"¥150-/plate", addr:"1-7-24 Dotonbori, Chuo-ku, Osaka", st:"Namba Exit 14 (5 min)", approx:true, rating:4, hours:"11:00-23:00", note:"Local Osaka sushi chain. Credit cards accepted.", pay:"Cash / Credit card / QR"},
+  {n:"Daiki Suisan Namba CITY", c:"chain", a:"namba", lat:34.6640, lng:135.5015, price:"¥150-/plate", addr:"Namba CITY South Bldg, 5-1-60 Namba, Chuo-ku, Osaka", st:"Namba Station", approx:true, rating:4, hours:"11:00-23:00", note:"Local Osaka sushi chain.", pay:"Cash / Credit card / QR"},
+  {n:"Daiki Suisan Tennoji", c:"chain", a:"shinsekai", lat:34.6460, lng:135.5150, price:"¥150-/plate", addr:"Abeno Q's Mall, 1-6-1 Abenosuji, Abeno-ku, Osaka", st:"Tennoji Station", approx:true, rating:4, hours:"11:00-23:00", note:"Local Osaka sushi chain.", pay:"Cash / Credit card / QR"},
+
+  // --- Kappa Sushi Osaka (NEW) ---
+  {n:"Kappa Sushi Dotonbori", c:"chain", a:"dotonbori", lat:34.6683, lng:135.5018, price:"¥120-/plate", addr:"Dotonbori Ebisubashi area, Chuo-ku, Osaka", st:"Namba Exit 14 (5 min)", approx:true, rating:3, hours:"11:00-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+
+  // --- Genroku Sushi Osaka (NEW) ---
+  {n:"Genroku Sushi Sennichimae", c:"chain", a:"namba", lat:34.6670, lng:135.5030, price:"¥150-/plate", addr:"Sennichimae, Chuo-ku, Osaka", st:"Namba Exit 14/17", approx:true, rating:3, hours:"11:00-23:00", note:"Conveyor sushi chain.", pay:"Cash / Credit card / QR"},
+
+  // --- CHOJIRO Osaka (NEW) ---
+  {n:"CHOJIRO Uehonmachi", c:"chain", a:"other", lat:34.6650, lng:135.5200, price:"¥200-/plate", addr:"Uehonmachi, Tennoji-ku, Osaka", st:"Osaka-Uehommachi Station", approx:true, rating:4, hours:"11:00-23:00", note:"Sushi chain. Credit cards accepted.", pay:"Cash / Credit card / QR"},
+
+  // --- Other chains (same as v17) ---
   {n:"Nakau Nansan-dori", c:"chain", a:"namba", lat:34.6650, lng:135.5045, price:"Oyakodon ¥500-800", addr:"浪花善哉 1.2F, 3-6-28 Nipponbashi, Naniwa-ku, Osaka", st:"Namba Station (5 min)", approx:false, rating:3, hours:"04:00-03:00", note:"Fast-food chain.", pay:"Cash / Credit card / E-money / QR"},
   {n:"Nakau Umeda Taiyuji", c:"chain", a:"umeda", lat:34.7010, lng:135.5035, price:"Oyakodon ¥500-800", addr:"2-19 Taiyuji-cho, Kita-ku, Osaka", st:"Umeda Station (5 min)", approx:false, rating:3, hours:"04:00-03:00", note:"Fast-food chain.", pay:"Cash / Credit card / E-money / QR"},
   {n:"Nakau Kyoto Kawaramachi Sanjo", c:"chain", a:"kawaramachi", lat:35.0085, lng:135.7695, price:"Oyakodon ¥500-800", addr:"35 Daikoku-cho, Kawaramachi-dori Sanjo Sagaru, Nakagyo-ku, Kyoto", st:"Kyoto Shiyakusho-mae (3 min)", approx:false, rating:3, hours:"04:00-03:00", note:"Fast-food chain.", pay:"Cash / Credit card / E-money / QR"},
 
-  // --- Sukiya ---
   {n:"Sukiya Namba Rakuza", c:"chain", a:"namba", lat:34.6655, lng:135.5000, price:"Gyudon ¥400-800", addr:"4-3-19 Namba, Chuo-ku, Osaka", st:"Namba Station", approx:false, rating:3, hours:"24 hours", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Sukiya Dotonbori 1-chome", c:"chain", a:"dotonbori", lat:34.6685, lng:135.5005, price:"Gyudon ¥400-800", addr:"1-1-11 Dotonbori, Chuo-ku, Osaka", st:"Namba Exit 14/17", approx:false, rating:3, hours:"24 hours", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Sukiya Umeda Chayamachi", c:"chain", a:"umeda", lat:34.7030, lng:135.4990, price:"Gyudon ¥400-800", addr:"1-52 Chayamachi, Kita-ku, Osaka", st:"Osaka-Umeda (Hankyu)", approx:false, rating:3, hours:"04:00-03:00", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Sukiya Yotsubashi Ekimae", c:"chain", a:"other", lat:34.6745, lng:135.4965, price:"Gyudon ¥400-800", addr:"1-7-12 Kitahorie, Nishi-ku, Osaka", st:"Yotsubashi Station", approx:false, rating:3, hours:"24 hours", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Sukiya Kawaramachi Sanjo", c:"chain", a:"kawaramachi", lat:35.0080, lng:135.7690, price:"Gyudon ¥400-800", addr:"Kawaramachi Sanjo, Nakagyo-ku, Kyoto", st:"Sanjo-Kawaramachi", approx:true, rating:3, hours:"24 hours", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
 
-  // --- Yoshinoya ---
   {n:"Yoshinoya Shibata-cho", c:"chain", a:"umeda", lat:34.7020, lng:135.4980, price:"Gyudon ¥400-800", addr:"Shibata-cho, Kita-ku, Osaka", st:"Osaka-Umeda (Hankyu) 156m", approx:true, rating:3, hours:"Varies", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Yoshinoya Ohatsu Tenjin", c:"chain", a:"umeda", lat:34.7030, lng:135.5025, price:"Gyudon ¥400-800", addr:"Ohatsu Tenjin area, Kita-ku, Osaka", st:"Higashi-Umeda 176m", approx:true, rating:3, hours:"Varies", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Yoshinoya Namba CITY", c:"chain", a:"namba", lat:34.6640, lng:135.5010, price:"Gyudon ¥400-800", addr:"Namba CITY South Bldg, 5-1-60 Namba, Chuo-ku, Osaka", st:"Namba Station 146m", approx:false, rating:3, hours:"Varies", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Yoshinoya Kyoto Hachijoguchi", c:"chain", a:"kyostation", lat:34.9850, lng:135.7585, price:"Gyudon ¥400-800", addr:"Kyoto Station Hachijo Exit area, Minami-ku, Kyoto", st:"Kyoto Station 395m", approx:true, rating:3, hours:"Varies", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Yoshinoya Shijo Higashinotoin", c:"chain", a:"kawaramachi", lat:35.0030, lng:135.7630, price:"Gyudon ¥400-800", addr:"59-2 Tachiurinishimachi, Shimogyo-ku, Kyoto", st:"Karasuma Station", approx:true, rating:3, hours:"Varies", note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
 
-  // --- Tenya (Osaka only) ---
   {n:"Tenya Namba Sennichimae", c:"chain", a:"namba", lat:34.6670, lng:135.5025, price:"Tempura ¥500-1,000", addr:"Namba Sennichimae, Chuo-ku, Osaka", st:"Namba Station", approx:true, rating:3, note:"Tendon chain. No Kyoto branches.", pay:"Cash / Credit card / IC"},
   {n:"Tenya Tenroku", c:"chain", a:"other", lat:34.7090, lng:135.5100, price:"Tempura ¥500-1,000", addr:"Tenroku area, Kita-ku, Osaka", st:"Tenjinbashisuji Rokuchome", approx:true, rating:3, note:"Tendon chain. No Kyoto branches.", pay:"Cash / Credit card / IC"},
 
-  // --- Matsuya ---
   {n:"Matsuya Umeda", c:"chain", a:"umeda", lat:34.7025, lng:135.4955, price:"Gyudon ¥400-800", addr:"Umeda area, Kita-ku, Osaka", st:"Osaka Station", approx:true, rating:3, note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
   {n:"Matsuya Kyoto Sanjo", c:"chain", a:"kawaramachi", lat:35.0080, lng:135.7680, price:"Gyudon ¥400-800", addr:"Sanjo area, Nakagyo-ku, Kyoto", st:"Sanjo-Kawaramachi", approx:true, rating:3, note:"Beef bowl chain.", pay:"Cash / Credit card / IC"},
 
-  // --- Hidakaya ---
   {n:"Hidakaya Namba", c:"chain", a:"namba", lat:34.6660, lng:135.5010, price:"Ramen ¥600-1,000", addr:"Namba area, Chuo-ku, Osaka", st:"Namba Station", approx:true, rating:3, note:"Chinese-style chain.", pay:"Cash / Credit card"},
   {n:"Hidakaya Kyoto Kawaramachi", c:"chain", a:"kawaramachi", lat:35.0040, lng:135.7690, price:"Ramen ¥600-1,000", addr:"Kawaramachi area, Nakagyo-ku, Kyoto", st:"Kyoto-Kawaramachi", approx:true, rating:3, note:"Chinese-style chain.", pay:"Cash / Credit card"},
 
-  // --- Olive Hill (Osaka only) ---
   {n:"Olive Hill Kansai Airport", c:"chain", a:"other", lat:34.4345, lng:135.2410, price:"Pasta ¥1,000-1,500", addr:"Aeroplaza 3F, Kansai International Airport, Izumisano, Osaka", st:"Kansai Airport", approx:false, rating:3, note:"Only confirmed branch in Osaka/Kyoto.", pay:"Cash / Credit card"},
-
-  // --- Fuji Soba (Osaka only) ---
   {n:"Fuji Soba Osaka", c:"chain", a:"other", lat:34.6700, lng:135.5000, price:"Soba ¥400-700", addr:"Osaka area", st:"Varies by branch", approx:true, rating:3, note:"No confirmed branches in Kyoto. Check Osaka branches.", pay:"Cash / IC"},
 
   // ===== KYOTO · FUSHIMI =====
